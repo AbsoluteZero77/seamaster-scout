@@ -105,44 +105,47 @@ public class SmpcWorker extends Worker {
     @Override
     public Result doWork() {
         final Context c = getApplicationContext();
-        final String cat = WidgetCore.cat(c);
-        final CountDownLatch done = new CountDownLatch(1);
-        final WebView[] holder = new WebView[1];
-        final Http[] http = new Http[1];
-        new Handler(Looper.getMainLooper()).post(new Runnable() {
-            @Override
-            public void run() {
-                WebView w = new WebView(c);
-                holder[0] = w;
-                http[0] = new Http(w);
-                WebSettings s = w.getSettings();
-                s.setJavaScriptEnabled(true);
-                s.setDomStorageEnabled(true);
-                s.setAllowFileAccess(true);
-                w.addJavascriptInterface(http[0], "NativeHttp");
-                w.addJavascriptInterface(new Bridge(c, cat, done), "Android");
-                w.loadUrl("file:///android_asset/public/index.html?widget=1&cat=" + cat);
-                w.onResume();
-                w.resumeTimers();
+        String[] cats = WidgetCore.activeCats(c);
+        for (int ci = 0; ci < cats.length; ci++) {
+            final String cat = cats[ci];
+            final CountDownLatch done = new CountDownLatch(1);
+            final WebView[] holder = new WebView[1];
+            final Http[] http = new Http[1];
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    WebView w = new WebView(c);
+                    holder[0] = w;
+                    http[0] = new Http(w);
+                    WebSettings s = w.getSettings();
+                    s.setJavaScriptEnabled(true);
+                    s.setDomStorageEnabled(true);
+                    s.setAllowFileAccess(true);
+                    w.addJavascriptInterface(http[0], "NativeHttp");
+                    w.addJavascriptInterface(new Bridge(c, cat, done), "Android");
+                    w.loadUrl("file:///android_asset/public/index.html?widget=1&cat=" + cat);
+                    w.onResume();
+                    w.resumeTimers();
+                }
+            });
+            try {
+                done.await(3, TimeUnit.MINUTES);
+            } catch (InterruptedException e) {
+                // fall through
             }
-        });
-        try {
-            done.await(4, TimeUnit.MINUTES);
-        } catch (InterruptedException e) {
-            // fall through
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    if (http[0] != null) {
+                        http[0].dead = true;
+                        http[0].pool.shutdownNow();
+                    }
+                    if (holder[0] != null) {
+                        holder[0].destroy();
+                    }
+                }
+            });
         }
-        new Handler(Looper.getMainLooper()).post(new Runnable() {
-            @Override
-            public void run() {
-                if (http[0] != null) {
-                    http[0].dead = true;
-                    http[0].pool.shutdownNow();
-                }
-                if (holder[0] != null) {
-                    holder[0].destroy();
-                }
-            }
-        });
         WidgetCore.schedule(c);
         WidgetCore.draw(c);
         return Result.success();

@@ -50,9 +50,58 @@ public class WidgetCore {
     static final String[] CATS = {"all", "pre", "post"};
     static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic"};
 
-    static String cat(Context c) {
-        String x = c.getSharedPreferences("smpc", 0).getString("cat", "all");
-        return idx(x) < 0 ? "all" : x;
+    static String cat(Context c, int id) {
+        SharedPreferences p = c.getSharedPreferences("smpc", 0);
+        String x = p.getString("cat_" + id, "");
+        if (idx(x) >= 0) {
+            return x;
+        }
+        // A new widget starts on a choice the other widgets are not showing.
+        ArrayList<String> used = new ArrayList<String>();
+        int[] ids = AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
+        for (int o : ids) {
+            if (o != id) {
+                String y = p.getString("cat_" + o, "");
+                if (idx(y) >= 0) {
+                    used.add(y);
+                }
+            }
+        }
+        String pick = "all";
+        for (String k : CATS) {
+            if (!used.contains(k)) {
+                pick = k;
+                break;
+            }
+        }
+        p.edit().putString("cat_" + id, pick).apply();
+        return pick;
+    }
+
+    // The distinct choices currently on the home screen (the worker checks each one).
+    static String[] activeCats(Context c) {
+        int[] ids = AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
+        ArrayList<String> out = new ArrayList<String>();
+        for (int id : ids) {
+            String x = cat(c, id);
+            if (!out.contains(x)) {
+                out.add(x);
+            }
+        }
+        if (out.isEmpty()) {
+            out.add("all");
+        }
+        return out.toArray(new String[0]);
+    }
+
+    static void runIfMissing(Context c) {
+        String[] cs = activeCats(c);
+        for (int n = 0; n < cs.length; n++) {
+            if (sp(c, cs[n]).getInt("ok", -1) == -1) {
+                runNow(c);
+                return;
+            }
+        }
     }
 
     static int idx(String cat) {
@@ -68,9 +117,9 @@ public class WidgetCore {
         return c.getSharedPreferences("smpc_" + cat, 0);
     }
 
-    static void cycle(Context c) {
-        String next = CATS[(idx(cat(c)) + 1) % CATS.length];
-        c.getSharedPreferences("smpc", 0).edit().putString("cat", next).apply();
+    static void cycle(Context c, int id) {
+        String next = CATS[(idx(cat(c, id)) + 1) % CATS.length];
+        c.getSharedPreferences("smpc", 0).edit().putString("cat_" + id, next).apply();
         draw(c);
         runNow(c);
     }
@@ -304,10 +353,16 @@ public class WidgetCore {
     static void draw(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
-        if (ids == null || ids.length == 0) {
+        if (ids == null) {
             return;
         }
-        String cat = cat(c);
+        for (int id : ids) {
+            drawOne(c, m, id);
+        }
+    }
+
+    static void drawOne(Context c, AppWidgetManager m, int id) {
+        String cat = cat(c, id);
         SharedPreferences sp = sp(c, cat);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.smpc_widget);
         Intent open;
@@ -334,14 +389,15 @@ public class WidgetCore {
         v.setTextViewText(R.id.w_mode, LABELS[idx(cat)] + " \u25be");
         Intent md = new Intent(c, SmpcWidgetProvider.class);
         md.setAction(MODE);
-        v.setOnClickPendingIntent(R.id.w_mode, PendingIntent.getBroadcast(c, 3, md, flags()));
+        md.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        v.setOnClickPendingIntent(R.id.w_mode, PendingIntent.getBroadcast(c, id * 10 + 3, md, flags()));
         if (open != null) {
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 1, open, flags()));
+            v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, id * 10 + 1, open, flags()));
         }
         Intent rf = new Intent(c, SmpcWidgetProvider.class);
         rf.setAction(REFRESH);
-        v.setOnClickPendingIntent(R.id.w_refresh, PendingIntent.getBroadcast(c, 2, rf, flags()));
-        m.updateAppWidget(ids, v);
+        v.setOnClickPendingIntent(R.id.w_refresh, PendingIntent.getBroadcast(c, id * 10 + 2, rf, flags()));
+        m.updateAppWidget(id, v);
     }
 }

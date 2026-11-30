@@ -64,21 +64,17 @@ summary{cursor:pointer;font-weight:700;padding:11px 0;color:var(--ocean)}
 [hidden]{display:none!important}
 </style></head><body><main>
 <header class="hero"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f9fc"/><stop offset=".5" stop-color="#7f8d99"/><stop offset="1" stop-color="#eef2f6"/></linearGradient><radialGradient id="g2"><stop offset="0" stop-color="#4fc8de"/><stop offset="1" stop-color="#0a3b5c"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g1)"/><circle cx="32" cy="32" r="25" fill="#0c1115"/><circle cx="32" cy="32" r="21" fill="url(#g2)"/><path d="M32 32L22 25M32 32L44 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12.5" r="2.2" fill="#f2b01e"/><circle cx="32" cy="32" r="2.4" fill="#f2b01e"/><path d="M15 21a21 21 0 0 1 24-9" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-<div><h1>Seamaster Scout</h1><div class="sub">Omega Seamaster Diver 300M · pre &amp; post ceramic · 41mm and up</div></div></header>
+<div><h1>Seamaster Scout</h1><div class="sub">Omega Seamaster Diver 300M · pre &amp; post ceramic · blue, black, green &amp; white wave · 41mm up</div></div></header>
 <div id="menu" class="menu" hidden></div>
 <section id="app" hidden>
   <div class="bar"><div><b id="mn"></b><div class="sub" id="when"></div></div>
     <div><button class="btn ghost" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="btn" id="u"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Update</button></div></div>
-  <div class="chips" id="wk"><button data-w="all">All Diver 300M</button><button data-w="pre">Pre-ceramic</button><button data-w="post">Post-ceramic</button><button data-w="smpc">SMPc 41mm</button></div>
+  <div class="chips" id="wk"><button data-w="all">All Diver 300M</button><button data-w="pre">Pre-ceramic</button><button data-w="post">Post-ceramic</button></div>
   <details class="fd" id="fd"><summary>Filters</summary><div class="filters">
     <label class="fl">Max price ¥<input id="max" type="number" step="50000" min="0"></label>
     <label class="fl">Min price ¥<input id="min" type="number" step="50000" min="0"></label>
     <label class="fl">Sort<select id="sort"><option value="lo">Cheapest first</option><option value="new">Newest first</option><option value="hi">Priciest first</option></select></label>
-    <label class="fl">Dial<select id="col"><option value="">Any colour</option><option value="bb">Blue or black</option><option value="blue">Blue</option><option value="black">Black</option></select></label>
-    <label class="fl">Complications<select id="cmp"><option value="">Any</option><option value="date">Date only</option></select></label>
     <label class="fl">Stock<select id="stock"><option value="">Shop floors + online</option><option value="floor">Shop floors only</option></select></label>
-    <label class="fl">Movement<select id="mv"><option value="">Any</option><option value="auto">Automatic</option><option value="quartz">Quartz</option></select></label>
-    <label class="ck"><input type="checkbox" id="spec" checked>Right model only</label>
     <label class="ck"><input type="checkbox" id="junk" checked>Hide parts, new, sold</label>
     <label class="ck"><input type="checkbox" id="onlynew">Only new since last check</label>
     <label class="ck"><input type="checkbox" id="showall">Show filtered-out (greyed)</label></div></details>
@@ -93,18 +89,18 @@ summary{cursor:pointer;font-weight:700;padding:11px 0;color:var(--ocean)}
 const Q="オメガ シーマスター ダイバー300M コーアクシャル",$=id=>document.getElementById(id);
 const ya=(l,q)=>"https://auctions.yahoo.co.jp/search/search?p="+encodeURIComponent(q||WATCHES.all.q)+(l?"&loc_cd="+l:"")+"&auccat=23140&s1=new&o1=d&n=50";
 const yp=(l,q)=>"https://auctions.yahoo.co.jp/search/search/"+encodeURIComponent(q||WATCHES.all.q)+"/0/?auccat=23140&s1=new&o1=d&n=50"+(l?"&loc_cd="+l:"");
-const SMQ=["212.30.41.20.01.002","212.30.41.20.01.003","212.30.41.20.03.001"],PREQ=["2220.80","2222.80",...SMQ];
+const SMQ=["212.30.41.20.01.002","212.30.41.20.01.003","212.30.41.20.03.001"],W210=["210.30.42.20.01.001","210.30.42.20.03.001","210.30.42.20.10.001","210.30.42.20.04.001"],PREQ=["2222.80","2531.80"];
 const TKU="https://takayama78online.jp/shop/c/c105020/";
-const refQ=w=>w==="smpc"?SMQ:w==="pre"?PREQ:[];
-const PRO="オメガ シーマスター プロフェッショナル 300 コーアクシャル";
-const yq=w=>w==="smpc"?[PRO+" 41mm",...SMQ.map(r=>"オメガ シーマスター "+r)]:w==="pre"?[PRO,...PREQ.map(r=>"オメガ シーマスター "+r)]:w==="post"?["オメガ シーマスター ダイバー300M コーアクシャル マスタークロノメーター","オメガ シーマスター ダイバー300M 210.30.42.20"]:["オメガ シーマスター ダイバー300M コーアクシャル",PRO];
+const refQ=w=>w==="pre"?PREQ:w==="post"?[...SMQ,...W210]:[...PREQ,...SMQ,...W210];
+const DIV="オメガ シーマスター ダイバー300M コーアクシャル",PRO="オメガ シーマスター プロフェッショナル 300 コーアクシャル";
+const yq=w=>{const r=refQ(w).map(x=>"オメガ シーマスター "+x);return w==="pre"?["オメガ シーマスター プロフェッショナル 300 ブルー ウェーブ",...r]:w==="post"?[DIV+" マスタークロノメーター",...r]:[DIV,PRO,...r]};
 function shopJobs(w){
   const out=[],kq=q=>"https://komehyo.jp/watch-mens/?q="+encodeURIComponent(q)+"&sortKey=02",ok=q=>"https://ec.wb-ookura.com/search?type=product&q="+encodeURIComponent(q);
   for(const s of["","_p2","_p3"])out.push({url:"https://watchnian.com/shop/c/com-seama"+s+"/?filtercode13=1&pagesize=100",tag:"WATCHNIAN",fl:true});
   out.push({url:"https://www.rasin.co.jp/SHOP/13606/54479/list.html",tag:"GINZA RASIN",fl:true});
   for(const n of[1,2,3,4])out.push({url:"https://www.kame-kichi.com/models/OMEGA/SEAMASTER_PRO_RAILMASTER?page="+n,tag:"Kame-kichi"});
   for(const p of["","&page=2"])out.push({url:kq("シーマスターダイバー300M")+p,tag:"KOMEHYO",gen:true},{url:ok("シーマスター ダイバー300M コーアクシャル")+p,tag:"OKURA ONLINE"});
-  for(const r of refQ(w))out.push({url:kq(r),tag:"KOMEHYO",gen:true},{url:ok(r),tag:"OKURA ONLINE"},{url:"https://watchnian.com/shop/goods/search.aspx?search=search%2Cx&keyword="+encodeURIComponent(r),tag:"WATCHNIAN",fl:true});
+  for(const r of refQ(w))out.push({url:kq(r),tag:"KOMEHYO",gen:true},{url:ok(r),tag:"OKURA ONLINE"});
   return out;
 }
 const custom=()=>L.get("custom",[]).map(u=>({url:u,tag:new URL(u).hostname.replace(/^www\./,""),gen:true}));
@@ -115,14 +111,14 @@ const MODES={
 };
 
 const L={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={mode:null,w:(["all","pre","post","smpc"].includes(L.get("w","all"))?L.get("w","all"):"all"),items:[],when:0};
+const S={mode:null,w:(["all","pre","post"].includes(L.get("w","all"))?L.get("w","all"):(L.get("w","all")==="smpc"?"post":"all")),items:[],when:0};
 const JUNK=/空箱|箱のみ|ベルトのみ|ジャンク|部品取り|パーツ|ダミー|説明書のみ|新品(?!同様)|未使用|のみ$|互換|汎用|対応|シーマスター\s*コマ|コマ\s*\d+\s*コマ|文字板/;
 const ICON={area:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',japan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',takayama:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0"/><path d="M10 20v-5h4v5"/></svg>'};
 $("menu").innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="opt" data-k="${k}"><span class="ic">${ICON[k]}</span><span><b>${m.name}</b><span class="d">${m.sub}</span></span></button>`).join("");
 $("menu").onclick=e=>{const b=e.target.closest(".opt");if(b)open(b.dataset.k)};
 $("back").onclick=()=>{L.set("mode",null);$("app").hidden=true;$("menu").hidden=false};
 $("max").value=L.get("max",800000);
-["max","min","sort","junk","onlynew","spec","mv","stock","col","cmp","showall"].forEach(i=>$(i).onchange=()=>{L.set("max",+$("max").value||0);render()});
+["max","min","sort","junk","onlynew","stock","showall"].forEach(i=>$(i).onchange=()=>{L.set("max",+$("max").value||0);render()});
 $("u").onclick=update;
 function open(k){
   S.mode=k;L.set("mode",k);$("menu").hidden=true;$("app").hidden=false;
@@ -238,38 +234,43 @@ function renderShops(){
 }
 $("cua").onclick=()=>{const u=$("cu").value.trim();try{new URL(u)}catch(e){$("st").textContent="That doesn't look like a web address.";return}const c=L.get("custom",[]);if(!c.includes(u))c.push(u);L.set("custom",c);$("cu").value="";update()};
 $("cuc").onclick=()=>{L.set("custom",[]);update()};
-const mov=n=>/クォーツ|クオーツ|quartz/i.test(n)?"quartz":/自動巻|オートマ|automatic|コーアクシャル|co-axial|マスタークロノメーター|\b(?:210|212|215|233|234)\.\d\d\./i.test(n)?"auto":"";
 const ref=n=>{const m=n.match(/\b(2[01]\d)\.?(\d{2})\.?(\d{2})\.?(\d{2})\.?0?(\d{2})\.?(\d{3})\b/);return m?m.slice(1):null};
+const PRE=/\b(?:2220|2222|2230|2231|2232|2531|2532)\.80/;
 function colourOf(n,f){
-  if(/\b2220\.80/.test(n))return"black";if(/\b2222\.80/.test(n))return"blue";
-  if(f&&(f[0]==="210"||f[0]==="212"))return f[4]==="01"?"black":f[4]==="03"?"blue":"other";
-  const k=/ブラック|黒|black/i.test(n),l=/ブルー|青|blue|ネイビー|navy/i.test(n);
-  if(!k&&!l)return /ホワイト|白|white|グリーン|緑|green|グレー|灰|gr[ae]y|オレンジ|orange|イエロー|黄|ピンク|pink|シルバー|silver|ブラウン|茶|brown|レッド|赤|red/i.test(n)?"other":"";
-  return(k?"black":"")+(l?"blue":"");
+  if(/\b(?:2222|2531)\.80/.test(n))return"blue";if(/\b(?:2220|2532)\.80/.test(n))return"black";
+  if(f&&(f[0]==="210"||f[0]==="212"))return({"01":"black","03":"blue","10":"green","04":"white"})[f[4]]||"other";
+  const k=/ブラック|黒|black/i.test(n),l=/ブルー|青|blue|ネイビー|navy/i.test(n),g=/グリーン|緑|green/i.test(n),wh=/ホワイト|白|white/i.test(n);
+  if(!k&&!l&&!g&&!wh)return /グレー|灰|gr[ae]y|オレンジ|orange|イエロー|黄|ピンク|pink|シルバー|silver|ブラウン|茶|brown|レッド|赤|red/i.test(n)?"other":"";
+  return(k?"black":"")+(l?"blue":"")+(g?"green":"")+(wh?"white":"");
 }
 const hasComp=(n,f)=>/クロノグラフ|chronograph|chrono(?!meter)|GMT|クロノ(?!メーター)|ジーエムティー|ワールドタイマー/i.test(n)||(f&&f[3]!=="20");
 function sizeOf(n,f){if(f)return f[2]==="44"?43.5:+f[2];const m=n.match(/(?:^|[^\d.])(\d{2}(?:\.\d)?)\s*(?:mm|ミリ|㎜)/i);return m?+m[1]:0}
-function era(n,f){
-  if(f&&f[0]==="210")return"post";if(f&&f[0]==="212")return"pre";if(/\b22(?:20|22|30)\.\d\d\b/.test(n))return"pre";
-  return/マスタークロノメーター|master chronometer|セラミック|ceramic/i.test(n)?"post":"";
+function eraOf(n,f){
+  if(PRE.test(n))return"pre";
+  if(f&&f[0]==="210")return"wave";
+  if(f&&f[0]==="212")return"smpc";
+  return/マスタークロノメーター|master chronometer/i.test(n)?"wave":"";
 }
-function baseSpec(n){
-  const f=ref(n);
-  if(/クォーツ|クオーツ|quartz/i.test(n))return"not Co-Axial";
-  if(!(/コーアクシャル|co-?axial|マスタークロノメーター|master chronometer/i.test(n)||(f&&(f[0]==="210"||f[0]==="212"))||/\b22(?:20|22|30)\.\d\d\b/.test(n)))return"not Co-Axial";
+function spec(n,chip){
+  const f=ref(n),e=eraOf(n,f);
+  if(/クォーツ|クオーツ|quartz/i.test(n))return"quartz";
+  if(!(e==="pre"||/コーアクシャル|co-?axial|マスタークロノメーター|master chronometer/i.test(n)||(f&&(f[0]==="210"||f[0]==="212"))))return"not Co-Axial";
   if(f&&f[0]!=="210"&&f[0]!=="212")return"other model";
   if(/アクアテラ|aqua ?terra|プラネット|planet|ploprof|プロプロフ|スピードマスター|speedmaster/i.test(n)&&!/ダイバー|diver/i.test(n))return"other model";
   const z=sizeOf(n,f);if(z&&z<41)return"under 41mm";
+  if(hasComp(n,f))return"has a complication";
+  if(chip==="pre"&&e!=="pre")return"not pre-ceramic";
+  if(chip==="post"&&e!=="smpc"&&e!=="wave")return"not post-ceramic";
+  const c=colourOf(n,f),ok=e==="pre"?["blue"]:e==="smpc"?["black","blue"]:["black","blue","green","white"];
+  if(c==="other"||(c&&!ok.some(x=>c.includes(x))))return e==="pre"?"pre-ceramic: blue only":"other dial colour";
   return"";
 }
-function smpcSpec(n){const f=ref(n);if(!f||f[0]!=="212"||f[1]!=="30"||f[2]!=="41"||f[3]!=="20")return"not a 212.30.41.20 SMPc";if(f[4]!=="01"&&f[4]!=="03")return"other dial colour";return""}
 const WATCHES={
- all:{q:"オメガ シーマスター ダイバー300M コーアクシャル",en:"Omega Seamaster Diver 300M Co-Axial",spec:baseSpec},
- pre:{q:"オメガ シーマスター プロフェッショナル 300 コーアクシャル",en:"Omega Seamaster Professional 300M Co-Axial",spec:n=>baseSpec(n)||(era(n,ref(n))==="pre"?"":"not pre-ceramic")},
- post:{q:"オメガ シーマスター ダイバー300M コーアクシャル マスタークロノメーター",en:"Omega Seamaster Diver 300M Master Chronometer",spec:n=>baseSpec(n)||(era(n,ref(n))==="post"?"":"not post-ceramic")},
- smpc:{q:"オメガ シーマスター プロフェッショナル 300 コーアクシャル 41mm",en:"Omega Seamaster Professional 300M Co-Axial 41mm",spec:smpcSpec}};
+ all:{q:"オメガ シーマスター ダイバー300M コーアクシャル",en:"Omega Seamaster Diver 300M"},
+ pre:{q:"オメガ シーマスター プロフェッショナル 300 ブルー ウェーブ",en:"Omega Seamaster Professional 300M blue wave dial"},
+ post:{q:"オメガ シーマスター ダイバー300M コーアクシャル マスタークロノメーター",en:"Omega Seamaster Diver 300M Co-Axial"}};
 const isDiver=n=>/シーマスター|seamaster/i.test(n)&&/300|ダイバー|diver/i.test(n);
-function applyDef(){$("col").value="bb";$("cmp").value="date"}
+function applyDef(){}
 function sq(){return WATCHES[S.w].q}
 function syncW(){
   document.querySelectorAll("#wk button").forEach(b=>b.classList.toggle("on",b.dataset.w===S.w));
@@ -281,19 +282,16 @@ function syncW(){
 }
 function setW(w){S.w=w;L.set("w",w);syncW();const c=L.get("c_"+S.mode+"_"+w,null);S.items=c?c.items:[];S.when=c?c.when:0;render();if(!c||Date.now()-c.when>36e5)update()}
 $("wk").onclick=e=>{const b=e.target.closest("button");if(b)setW(b.dataset.w)};
-const opts=()=>({max:+$("max").value||0,min:+$("min").value||0,j:$("junk").checked,nw:$("onlynew").checked,sp:$("spec").checked,mv:$("mv").value,stock:$("stock").value,col:$("col").value,cmp:$("cmp").value,all:$("showall").checked});
+const opts=()=>({max:+$("max").value||0,min:+$("min").value||0,j:$("junk").checked,nw:$("onlynew").checked,stock:$("stock").value,all:$("showall").checked});
 function why(i,o){
-  const n=N(i.t),f=ref(n);
+  const n=N(i.t);
   if(!isDiver(n))return"not an Omega Diver 300M";
-  if(o.sp){const r=WATCHES[S.w].spec(n);if(r)return r}
-  if(o.col){const c=colourOf(n,f);if(c==="other"||(c&&!(o.col==="bb"?/black|blue/.test(c):c.includes(o.col))))return"other dial colour"}
-  if(o.cmp==="date"&&hasComp(n,f))return"has a complication";
+  const r=spec(n,S.w);if(r)return r;
   if(o.j){if(JUNK.test(n))return"new, unused or parts";if(i.s||!(i.p>0))return"sold out or no price"}
   if(o.stock==="floor"&&!i.fl)return"not on a shop floor";
   if(S.mode==="area"&&i.area===false)return"stock outside the area";
   if(o.max&&i.p>o.max)return"over the max price";
   if(o.min&&i.p<o.min)return"under the min price";
-  const m=mov(n);if((o.mv==="auto"&&m==="quartz")||(o.mv==="quartz"&&m==="auto"))return"other movement";
   if(o.nw&&!i.n)return"not new";return"";
 }
 const SC=[[/rasin\.co\.jp/,/取扱店舗\s*(\S+)/],[/watchnian\.com/,/(?:ウォッチニアン|WATCHNIAN)\s*(\S*店)\s*TEL/i]];
@@ -304,14 +302,14 @@ async function rasinCheck(){
   const one=async i=>{try{const rx=SC.find(c=>c[0].test(i.h))[1],m=(await get(i.h)).replace(/<[^>]+>/g," ").replace(/\s+/g," ").normalize("NFKC").match(rx);if(m){i.st=m[1];i.area=areaOf(m[1]);i.fl=true}}catch(e){}};
   for(let k=0;k<list.length;k+=8)await Promise.all(list.slice(k,k+8).map(one));
 }
-const ERA={post:"Post-ceramic · 2018 on",pre:"Pre-ceramic · 2005–2018","":"Era not stated"};
+const ERA={wave:"Wave dial · 2018 on",smpc:"SMPc · 2012–2018",pre:"Pre-ceramic · before 2012","":"Era not stated"};
 function mk(i,r){
   const c=document.createElement("div");c.className="c"+(r?" dim":"");
   c.innerHTML='<a class="m" target="_blank" rel="noopener"><div class="ph"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""><span class="pr"></span><span class="sc"></span></div><div class="i"><div class="t"></div><div class="o"></div><div class="tag"></div></div></a><div class="x"><a target="_blank" rel="noopener">Full page translation</a></div>'+(i.n?'<span class="nw">NEW</span>':"")+(r?'<span class="wy"></span>':"");
   c.querySelector(".m").href=i.h;{const im=c.querySelector("img");im.onerror=()=>im.removeAttribute("src");if(i.img)im.src=i.img}
   {const e=en(i.t);c.querySelector(".t").textContent=e;if(e!==i.t)c.querySelector(".o").textContent=i.t}
   c.querySelector(".pr").textContent=i.p?"¥"+i.p.toLocaleString():"Ask for price";c.querySelector(".sc").textContent=i.tag;
-  const n=N(i.t),ea=era(n,ref(n));
+  const n=N(i.t),ea=eraOf(n,ref(n));
   c.querySelector(".tag").textContent=[ea?ERA[ea].split(" · ")[0]:"",i.st&&i.st!==i.tag?enSt(i.st):"",i.rk?"Grade "+i.rk:""].filter(Boolean).join(" · ");
   if(r)c.querySelector(".wy").textContent=r;
   c.querySelector(".x a").href="https://translate.google.com/translate?sl=ja&tl=en&u="+encodeURIComponent(i.h);
@@ -328,8 +326,8 @@ function render(note=""){
   if(best){const a=document.createElement("a");a.href=best[0].h;a.target="_blank";a.rel="noopener";const b=document.createElement("b");b.textContent="¥"+best[0].p.toLocaleString();const sp=document.createElement("span");sp.textContent="Cheapest match · "+best[0].tag;a.append(b,sp);bx.append(a)}
   $("grid").innerHTML="";
   const all=[...v,...d];
-  if(S.w==="all"){const g={post:[],pre:[],"":[]};all.forEach(x=>{const n=N(x[0].t);g[era(n,ref(n))].push(x)});
-    for(const k of["post","pre",""])if(g[k].length){const h=document.createElement("div");h.className="eh";h.textContent=ERA[k]+" ("+g[k].length+")";$("grid").appendChild(h);g[k].forEach(x=>$("grid").appendChild(mk(x[0],x[1])))}}
+  if(S.w!=="pre"){const g={wave:[],smpc:[],pre:[],"":[]};all.forEach(x=>{const n=N(x[0].t);g[eraOf(n,ref(n))].push(x)});
+    for(const k of["wave","smpc","pre",""])if(g[k].length){const h=document.createElement("div");h.className="eh";h.textContent=ERA[k]+" ("+g[k].length+")";$("grid").appendChild(h);g[k].forEach(x=>$("grid").appendChild(mk(x[0],x[1])))}}
   else all.forEach(x=>$("grid").appendChild(mk(x[0],x[1])));
 }
 const TUNE={"n":[[0,38,3,0],[3,38,1,0],[6,45,2,0],[8,38,3,0],[11,50,1,0],[14,45,2,0],[0,74,3,1],[3,77,1,1],[4,81,3,1],[8,79,2,1],[10,77,2,1],[12,74,4,1],[4,62,2,2],[4,65,2,2],[4,69,2,2],[10,62,2,2],[10,65,2,2],[10,69,2,2],[16,38,3,0],[19,38,1,0],[22,45,2,0],[24,38,3,0],[27,50,1,0],[30,45,2,0],[16,76,3,1],[19,77,1,1],[20,74,3,1],[24,73,2,1],[26,74,2,1],[28,69,4,1],[20,62,2,2],[20,65,2,2],[20,69,2,2],[26,62,2,2],[26,65,2,2],[26,69,2,2],[32,43,3,0],[35,43,1,0],[38,50,2,0],[40,43,3,0],[43,55,1,0],[46,50,2,0],[32,70,3,1],[35,74,1,1],[36,77,3,1],[40,76,2,1],[42,74,2,1],[44,70,4,1],[36,67,2,2],[36,70,2,2],[36,74,2,2],[42,67,2,2],[42,70,2,2],[42,74,2,2],[48,45,3,0],[51,45,1,0],[54,52,2,0],[56,45,3,0],[59,57,1,0],[62,52,2,0],[48,73,3,1],[51,76,1,1],[52,79,3,1],[56,77,2,1],[58,76,2,1],[60,73,2,1],[62,69,2,1],[52,57,2,2],[52,61,2,2],[52,64,2,2],[52,67,2,2],[58,57,2,2],[58,61,2,2],[58,64,2,2],[58,67,2,2],[64,38,3,0],[67,38,1,0],[70,45,2,0],[72,38,3,0],[75,50,1,0],[78,45,2,0],[64,81,3,1],[67,77,1,1],[68,74,3,1],[72,77,2,1],[74,81,2,1],[76,74,4,1],[68,62,2,2],[68,65,2,2],[68,69,2,2],[74,62,2,2],[74,65,2,2],[74,69,2,2],[80,46,3,0],[83,46,1,0],[86,53,2,0],[88,46,3,0],[91,58,1,0],[94,53,2,0],[80,77,3,1],[83,74,1,1],[84,70,3,1],[88,74,2,1],[90,77,2,1],[92,82,4,1],[84,58,2,2],[84,62,2,2],[84,65,2,2],[90,58,2,2],[90,62,2,2],[90,65,2,2],[96,45,3,0],[99,45,1,0],[102,52,2,0],[104,45,3,0],[107,57,1,0],[110,52,2,0],[96,81,2,1],[98,79,2,1],[100,76,2,1],[102,73,2,1],[104,76,4,1],[108,73,4,1],[100,57,2,2],[100,61,2,2],[100,64,2,2],[100,67,2,2],[106,57,2,2],[106,61,2,2],[106,64,2,2],[106,67,2,2],[112,38,3,0],[115,38,1,0],[118,45,2,0],[120,38,3,0],[123,50,1,0],[126,45,2,0],[112,74,8,1],[120,69,4,1],[124,74,2,1],[126,69,2,1],[116,62,2,2],[116,65,2,2],[116,69,2,2],[122,62,2,2],[122,65,2,2],[122,69,2,2]],"d":[[0,0],[6,0],[8,0],[4,2],[12,2],[0,1],[2,1],[4,1],[6,1],[8,1],[10,1],[12,1],[14,1],[16,0],[22,0],[24,0],[20,2],[28,2],[16,1],[18,1],[20,1],[22,1],[24,1],[26,1],[28,1],[30,1],[32,0],[38,0],[40,0],[36,2],[44,2],[32,1],[34,1],[36,1],[38,1],[40,1],[42,1],[44,1],[46,1],[48,0],[54,0],[56,0],[52,2],[60,2],[48,1],[50,1],[52,1],[54,1],[56,1],[58,1],[60,1],[62,1],[64,0],[70,0],[72,0],[68,2],[76,2],[64,1],[66,1],[68,1],[70,1],[72,1],[74,1],[76,1],[78,1],[80,0],[86,0],[88,0],[84,2],[92,2],[80,1],[82,1],[84,1],[86,1],[88,1],[90,1],[92,1],[94,1],[96,0],[102,0],[104,0],[100,2],[108,2],[96,1],[98,1],[100,1],[102,1],[104,1],[106,1],[108,1],[110,1],[112,0],[118,0],[120,0],[116,2],[124,2],[112,1],[114,1],[116,1],[118,1],[120,1],[122,1],[124,1],[126,1]]};
@@ -348,7 +346,7 @@ const Mu=(()=>{let ctx,m,timer,on=false,nextT=0,step=0;const SP=60/108/4,hz=n=>4
 $("mu").onclick=()=>Mu.toggle();
 if(L.get("music",false)){const r=e=>{if(e.target.closest("#mu"))return;removeEventListener("pointerdown",r);if(!Mu.on)Mu.toggle()};addEventListener("pointerdown",r)}
 async function widgetRun(){
-  try{const cat=(location.search.match(/[?&]cat=(\w+)/)||[])[1];S.mode="japan";S.w=["all","pre","post","smpc"].includes(cat)?cat:"smpc";applyDef();$("max").value="";$("min").value="";await update();
+  try{const cat=(location.search.match(/[?&]cat=(\w+)/)||[])[1];S.mode="japan";S.w=["all","pre","post"].includes(cat)?cat:"all";applyDef();$("max").value="";$("min").value="";await update();
     const o=opts(),rc={},v=[];
     S.items.forEach(i=>{const r=why(i,o);if(r)rc[r]=(rc[r]||0)+1;else v.push(i)});
     v.sort((a,b)=>a.p-b.p);

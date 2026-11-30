@@ -47,11 +47,12 @@ public class WidgetCore {
     static final String REFRESH = "com.matthew.seamasterscout.REFRESH";
     static final String DAILY = "com.matthew.seamasterscout.DAILY";
     static final String MODE = "com.matthew.seamasterscout.MODE";
-    static final String[] CATS = {"all", "pre", "post", "smpc"};
-    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm"};
+    static final String[] CATS = {"all", "pre", "post"};
+    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic"};
 
     static String cat(Context c) {
-        return c.getSharedPreferences("smpc", 0).getString("cat", "smpc");
+        String x = c.getSharedPreferences("smpc", 0).getString("cat", "all");
+        return idx(x) < 0 ? "all" : x;
     }
 
     static int idx(String cat) {
@@ -60,7 +61,7 @@ public class WidgetCore {
                 return i;
             }
         }
-        return 3;
+        return -1;
     }
 
     static SharedPreferences sp(Context c, String cat) {

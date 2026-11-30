@@ -35,7 +35,7 @@
         android:paddingLeft="9dp"
         android:paddingRight="9dp"
         android:paddingTop="3dp"
-        android:text="SMPc 41mm \u25be"
+        android:text="All Diver 300M \u25be"
         android:textColor="#FFFFFF"
         android:textSize="10sp"
         android:textStyle="bold" />

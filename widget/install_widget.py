@@ -23,6 +23,7 @@ if "SmpcWidgetProvider" not in s:
         <receiver android:name=".DailyReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="%s.DAILY" />
             </intent-filter>
         </receiver>

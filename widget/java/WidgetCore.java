@@ -313,14 +313,12 @@ public class WidgetCore {
             p.setShader(new LinearGradient(0, S * 0.55f, 0, S, 0x00000000, 0xB0000000, Shader.TileMode.CLAMP));
             cv.drawRect(0, S * 0.55f, S, S, p);
             p.setShader(null);
-            String sh = clip(shop, 15);
-            t.setTextSize(26);
-            float w = t.measureText(sh) + 28;
-            RectF b = new RectF(S - w - 14, 14, S - 14, 58);
-            p.setColor(0xEEFFFFFF);
-            cv.drawRoundRect(b, 22, 22, p);
-            t.setColor(0xFF0A2A47);
-            cv.drawText(sh, b.left + 14, b.top + 31, t);
+            String sh = clip(shop, 18);
+            t.setTextSize(27);
+            t.setColor(Color.WHITE);
+            t.setShadowLayer(5, 0, 2, 0xCC000000);
+            cv.drawText(sh, S - 22 - t.measureText(sh), S - 92, t);
+            t.setShadowLayer(0, 0, 0, 0);
             t.setTextSize(42);
             t.setColor(Color.WHITE);
             w = t.measureText(price) + 38;
@@ -362,6 +360,14 @@ public class WidgetCore {
     }
 
     static void drawOne(Context c, AppWidgetManager m, int id) {
+        try {
+            drawOne2(c, m, id);
+        } catch (Exception e) {
+            // never let a drawing problem break the widget
+        }
+    }
+
+    static void drawOne2(Context c, AppWidgetManager m, int id) {
         String cat = cat(c, id);
         SharedPreferences sp = sp(c, cat);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.smpc_widget);

@@ -96,17 +96,17 @@ const DIV="オメガ シーマスター ダイバー300M コーアクシャル",
 const yq=w=>{const r=refQ(w).map(x=>"オメガ シーマスター "+x);return w==="pre"?["オメガ シーマスター プロフェッショナル 300 ブルー ウェーブ",...r]:w==="post"?[DIV+" マスタークロノメーター",...r]:[DIV,PRO,...r]};
 function shopJobs(w){
   const out=[],kq=q=>"https://komehyo.jp/watch-mens/?q="+encodeURIComponent(q)+"&sortKey=02",ok=q=>"https://ec.wb-ookura.com/search?type=product&q="+encodeURIComponent(q);
-  for(const s of["","_p2","_p3"])out.push({url:"https://watchnian.com/shop/c/com-seama"+s+"/?filtercode13=1&pagesize=100",tag:"WATCHNIAN",fl:true});
+  for(const s of["","_p2","_p3"])out.push({url:"https://watchnian.com/shop/c/com-seama"+s+"/?filtercode13=1&pagesize=100",tag:"WATCHNIAN",fl:true,opt:s!==""});
   out.push({url:"https://www.rasin.co.jp/SHOP/13606/54479/list.html",tag:"GINZA RASIN",fl:true});
-  for(const n of[1,2,3,4])out.push({url:"https://www.kame-kichi.com/models/OMEGA/SEAMASTER_PRO_RAILMASTER?page="+n,tag:"Kame-kichi"});
-  for(const p of["","&page=2"])out.push({url:kq("シーマスターダイバー300M")+p,tag:"KOMEHYO",gen:true},{url:ok("シーマスター ダイバー300M コーアクシャル")+p,tag:"OKURA ONLINE"});
-  for(const r of refQ(w))out.push({url:kq(r),tag:"KOMEHYO",gen:true},{url:ok(r),tag:"OKURA ONLINE"});
+  for(const n of[1,2,3,4])out.push({url:"https://www.kame-kichi.com/models/OMEGA/SEAMASTER_PRO_RAILMASTER?page="+n,tag:"Kame-kichi",opt:n>1});
+  for(const p of["","&page=2"])out.push({url:kq("シーマスターダイバー300M")+p,tag:"KOMEHYO",gen:true,opt:p!==""},{url:ok("シーマスター ダイバー300M コーアクシャル")+p,tag:"OKURA ONLINE",opt:p!==""});
+  for(const r of refQ(w))out.push({url:kq(r),tag:"KOMEHYO",gen:true,opt:true},{url:ok(r),tag:"OKURA ONLINE",opt:true});
   return out;
 }
 const custom=()=>L.get("custom",[]).map(u=>({url:u,tag:new URL(u).hostname.replace(/^www\./,""),gen:true}));
 const MODES={
  area:{name:"Osaka + 200 km",sub:"Brick-and-mortar shops within 200 km: GINZA RASIN, KOMEHYO, Kame-kichi, OKURA, Watchnian",jobs:w=>[...shopJobs(w),...custom()]},
- japan:{name:"All of Japan, including online",sub:"Yahoo Auctions plus every shop site, any location",jobs:w=>[...yq(w).map(q=>({url:ya(0,q),alt:yp(0,q),tag:"Yahoo Auctions"})),...shopJobs(w),{url:TKU,tag:"Takayama",enc:"shift_jis",fl:true},{url:"https://housekihiroba.jp/shop/c/c01omdv03/",tag:"Hoseki Hiroba"},{url:"https://www.kingsroad.jp/SHOP/106783/106786/list.html",tag:"Zetton"},{url:"https://commit-watch.co.jp/search?type=product&q="+encodeURIComponent("シーマスター ダイバー300M コーアクシャル"),tag:"COMMIT Ginza"},...custom()]},
+ japan:{name:"All of Japan, including online",sub:"Yahoo Auctions plus every shop site, any location",jobs:w=>[...yq(w).map(q=>({url:ya(0,q),alt:yp(0,q),tag:"Yahoo Auctions"})),...shopJobs(w),{url:TKU,tag:"Takayama",enc:"shift_jis",fl:true},{url:"https://housekihiroba.jp/shop/c/c01omdv03/",tag:"Hoseki Hiroba",opt:true},{url:"https://www.kingsroad.jp/SHOP/106783/106786/list.html",tag:"Zetton",opt:true},{url:"https://commit-watch.co.jp/search?type=product&q="+encodeURIComponent("シーマスター ダイバー300M コーアクシャル"),tag:"COMMIT Ginza",opt:true},...custom()]},
  takayama:{name:"Takayama pawn shop",sub:"Fukuoka and Kumamoto stores",jobs:()=>[{url:TKU,tag:"Takayama",enc:"shift_jis",fl:true}]}
 };
 
@@ -133,8 +133,8 @@ async function get(url,enc){
   const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
   for(let i=0;i<2;i++){try{
     if(window.NativeHttp&&NativeHttp.fetch){const b=await new Promise(res=>{const id=++__nid;__ncb[id]=res;NativeHttp.fetch(url,id);setTimeout(()=>{if(__ncb[id]){delete __ncb[id];res("")}},20000)});if(!b)throw Error("no response");return dec(Uint8Array.from(atob(b),c=>c.charCodeAt(0)),enc)}
-    if(cap){const r=await tmo(cap.get({url,responseType:"arraybuffer",headers:{"Accept-Language":"ja","User-Agent":"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"}}),15000);if(r.status>=400){const e=Error("HTTP "+r.status);e.hard=1;throw e}return dec(Uint8Array.from(atob(r.data),c=>c.charCodeAt(0)),enc)}
-    const r=await tmo(fetch("/proxy?url="+encodeURIComponent(url)),15000);if(!r.ok){const e=Error(r.status==404?"No local server. Run server.py and open localhost:8000":"HTTP "+r.status);e.hard=1;throw e}return r.text();
+    if(cap){const r=await tmo(cap.get({url,responseType:"arraybuffer",headers:{"Accept-Language":"ja","User-Agent":"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"}}),15000);if(r.status>=400){const e=Error("HTTP "+r.status);e.hard=r.status<500&&r.status!==429;throw e}return dec(Uint8Array.from(atob(r.data),c=>c.charCodeAt(0)),enc)}
+    const r=await tmo(fetch("/proxy?url="+encodeURIComponent(url)),15000);if(!r.ok){const e=Error(r.status==404?"No local server. Run server.py and open localhost:8000":"HTTP "+r.status);e.hard=r.status<500&&r.status!==429;throw e}return r.text();
   }catch(e){if(i||e.hard)throw e;await new Promise(r=>setTimeout(r,400))}}
 }
 const ITEM=/\/jp\/auction\/|\/shop\/g\/|\/SHOP\/(?:U|z|used)-|\/items\/\d+|\/products\/[\w-]+|komehyo\.jp\/product\//;
@@ -202,15 +202,19 @@ async function update(){
   const merge=()=>{const u=new Map(),lists=res.filter(r=>r&&r.status==="fulfilled").map(r=>r.value);for(let k=0;;k++){let any=false;for(const l of lists)if(l[k]){any=true;u.has(l[k].h)||u.set(l[k].h,l[k])}if(!any)break}return u};
   const tick=()=>{$("st").textContent="Checked "+done+" of "+jobs.length+" sources…";if(done<jobs.length&&Date.now()-last>1200){last=Date.now();const u=merge();if(u.size){S.items=[...u.values()];render("Checked "+done+"/"+jobs.length+" · ")}}};
   tick();
-  const run=async()=>{while(next<jobs.length){const k=next++,j=jobs[k];try{
+  const exec=async j=>{
     let h=await get(j.url,j.enc),u=j.url,it=extract(h,u,j.tag,j.gen);if(!it.length&&j.alt){h=await get(j.alt,j.enc);u=j.alt;it=extract(h,u,j.tag,j.gen)}
-    info.push(j.tag+": "+h.length+" chars, "+it.length+" listings ["+diag(h)+"]");it.forEach(x=>{x.st=x.st||j.st||"";x.fl=x.st?!ONLINE.test(x.st):!!j.fl;x.area=x.st?areaOf(x.st):undefined});res[k]={status:"fulfilled",value:it};
-  }catch(e){res[k]={status:"rejected",reason:e}}done++;tick()}};
-  await Promise.all(Array.from({length:Math.min(8,jobs.length)},run));
-  const ok=res.filter(r=>r.status==="fulfilled"),bad=res.filter(r=>r.status==="rejected");
+    info.push(j.tag+": "+h.length+" chars, "+it.length+" listings ["+diag(h)+"]");it.forEach(x=>{x.st=x.st||j.st||"";x.fl=x.st?!ONLINE.test(x.st):!!j.fl;x.area=x.st?areaOf(x.st):undefined});return it};
+  const run=async()=>{while(next<jobs.length){const k=next++;try{res[k]={status:"fulfilled",value:await exec(jobs[k])}}catch(e){res[k]={status:"rejected",reason:e}}done++;tick()}};
+  await Promise.all(Array.from({length:Math.min(6,jobs.length)},run));
+  const again=[];res.forEach((r,k)=>{if(r&&r.status==="rejected"&&!jobs[k].opt&&!(r.reason&&r.reason.hard))again.push(k)});
+  if(again.length){$("st").textContent="Retrying "+again.length+" sources…";let q=0;
+    const retry=async()=>{while(q<again.length){const k=again[q++];try{await new Promise(r=>setTimeout(r,800));res[k]={status:"fulfilled",value:await exec(jobs[k])}}catch(e){}}};
+    await Promise.all([retry(),retry()])}
+  const ok=res.filter(r=>r.status==="fulfilled"),bad=res.filter((r,k)=>r.status==="rejected"&&!jobs[k].opt);S.failedCore=bad.length;
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   $("dg").hidden=false;$("dgl").innerHTML=res.map((r,i)=>'<div class="sr"><div><b>'+esc(jobs[i].tag)+'</b><div class="sub">'+esc(jobs[i].url.replace(/^https?:\/\/(www\.)?/,"").slice(0,58))+'</div></div><div>'+(r.status==="fulfilled"?r.value.length+" found":"error: "+esc(r.reason.message))+'</div></div>').join("");
-  if(!ok.length){$("st").textContent="Update failed: "+bad[0].reason.message;render();$("u").disabled=false;return}
+  if(!ok.length){$("st").textContent="Update failed: "+(res.find(r=>r.status==="rejected")||{reason:{message:"no response"}}).reason.message;render();$("u").disabled=false;return}
   const u=new Map(),lists=ok.map(r=>r.value);
   for(let k=0;;k++){let any=false;for(const l of lists)if(l[k]){any=true;u.has(l[k].h)||u.set(l[k].h,l[k])}if(!any)break}
   if(!u.size){S.items=[];S.when=Date.now();render("Connected but found no listings ("+info.join("; ")+"). ");$("u").disabled=false;return}
@@ -218,7 +222,7 @@ async function update(){
   S.items=[...u.values()].map(i=>({...i,n:!first&&!prev.has(i.h)}));S.when=Date.now();
   await rasinCheck();L.set("c_"+S.mode+"_"+S.w,{items:S.items,when:S.when});
   L.set("seen_"+S.mode,[...new Set([...prev,...S.items.map(i=>i.h)])].slice(-600));
-  render(bad.length?bad.length+" source(s) failed. ":"");$("u").disabled=false;
+  render(bad.length?"Couldn't reach "+[...new Set(res.map((r,k)=>r.status==="rejected"&&!jobs[k].opt?jobs[k].tag:null).filter(Boolean))].join(", ")+". ":"");$("u").disabled=false;
 }
 const N=t=>t.normalize("NFKC");
 const GL=[["オメガ","Omega"],["シーマスター","Seamaster"],["ダイバー","Diver"],["プロフェッショナル","Professional"],["コーアクシャル","Co-Axial"],["マスタークロノメーター","Master Chronometer"],["クロノメーター","Chronometer"],["クロノグラフ","Chronograph"],["自動巻き","Automatic"],["自動巻","Automatic"],["クォーツ","Quartz"],["クオーツ","Quartz"],["腕時計","Watch"],["メンズ","Men's"],["ボーイズ","Boys'"],["レディース","Ladies'"],["ブルー","Blue"],["ブラック","Black"],["グリーン","Green"],["ホワイト","White"],["青文字盤","Blue dial"],["黒文字盤","Black dial"],["文字盤","dial"],["ステンレス","Stainless steel"],["チタン","Titanium"],["エディション","Edition"],["保証書","Warranty card"],["保証","Warranty"],["付属品","Accessories"],["余りコマ","Spare links"],["箱","Box"],["カード","Card"],["付き","Included"],["極美品","Mint"],["美品","Excellent"],["中古","Used"],["稼働品","Working"],["稼働","Working"],["完品","Complete set"],["送料無料","Free shipping"],["本体","Watch only"],["ブレスレット","Bracelet"],["ブレス","Bracelet"],["ベルト","Strap"],["ラバー","Rubber"],["デイト","Date"],["日付","Date"],["ダイビング","Diving"],["ヘリウム","Helium"],["オーバーホール済","Serviced"],["オーバーホール","Overhaul"],["動作確認済","Tested"],["ケース","Case"],["限定","Limited"],["ランク","Grade"],["品","item"],["チューダー","Tudor"],["チュードル","Tudor"],["ブラックベイ","Black Bay"],["ブライトリング","Breitling"],["スーパーオーシャン","Superocean"],["ヘリテージ","Heritage"],["オートマチック","Automatic"],["プロ","Pro"],["レザー","Leather"]].sort((a,b)=>b[0].length-a[0].length);
@@ -235,9 +239,9 @@ function renderShops(){
 $("cua").onclick=()=>{const u=$("cu").value.trim();try{new URL(u)}catch(e){$("st").textContent="That doesn't look like a web address.";return}const c=L.get("custom",[]);if(!c.includes(u))c.push(u);L.set("custom",c);$("cu").value="";update()};
 $("cuc").onclick=()=>{L.set("custom",[]);update()};
 const ref=n=>{const m=n.match(/\b(2[01]\d)\.?(\d{2})\.?(\d{2})\.?(\d{2})\.?0?(\d{2})\.?(\d{3})\b/);return m?m.slice(1):null};
-const PRE=/\b(?:2220|2222|2230|2231|2232|2531|2532)\.80/;
+const PRE=/\b(?:2220|2222|2230|2231|2232|2531|2532)[.\-\s]?80/;
 function colourOf(n,f){
-  if(/\b(?:2222|2531)\.80/.test(n))return"blue";if(/\b(?:2220|2532)\.80/.test(n))return"black";
+  if(/\b(?:2222|2531)[.\-\s]?80/.test(n))return"blue";if(/\b(?:2220|2532)[.\-\s]?80/.test(n))return"black";
   if(f&&(f[0]==="210"||f[0]==="212"))return({"01":"black","03":"blue","10":"green","04":"white"})[f[4]]||"other";
   const k=/ブラック|黒|black/i.test(n),l=/ブルー|青|blue|ネイビー|navy/i.test(n),g=/グリーン|緑|green/i.test(n),wh=/ホワイト|白|white/i.test(n);
   if(!k&&!l&&!g&&!wh)return /グレー|灰|gr[ae]y|オレンジ|orange|イエロー|黄|ピンク|pink|シルバー|silver|ブラウン|茶|brown|レッド|赤|red/i.test(n)?"other":"";
@@ -249,11 +253,12 @@ function eraOf(n,f){
   if(PRE.test(n))return"pre";
   if(f&&f[0]==="210")return"wave";
   if(f&&f[0]==="212")return"smpc";
-  return/マスタークロノメーター|master chronometer/i.test(n)?"wave":"";
+  if(/マスタークロノメーター|master chronometer/i.test(n))return"wave";
+  return!f&&/プロフェッショナル|professional/i.test(n)?"pre":"";
 }
 function spec(n,chip){
   const f=ref(n),e=eraOf(n,f);
-  if(/クォーツ|クオーツ|quartz/i.test(n))return"quartz";
+  if(/クォーツ|クオーツ|quartz/i.test(n)||/\b(?:2541|2542|2543|2248|2262|2263|2264|2561)[.\-\s]?\d\d/.test(n))return"quartz";
   if(!(e==="pre"||/コーアクシャル|co-?axial|マスタークロノメーター|master chronometer/i.test(n)||(f&&(f[0]==="210"||f[0]==="212"))))return"not Co-Axial";
   if(f&&f[0]!=="210"&&f[0]!=="212")return"other model";
   if(/アクアテラ|aqua ?terra|プラネット|planet|ploprof|プロプロフ|スピードマスター|speedmaster/i.test(n)&&!/ダイバー|diver/i.test(n))return"other model";
@@ -350,7 +355,7 @@ async function widgetRun(){
     const o=opts(),rc={},v=[];
     S.items.forEach(i=>{const r=why(i,o);if(r)rc[r]=(rc[r]||0)+1;else v.push(i)});
     v.sort((a,b)=>a.p-b.p);
-    const rows=[...$("dgl").children],bad=rows.filter(r=>/error:/.test(r.textContent)).length;
+    const rows=[...$("dgl").children],bad=S.failedCore||0;
     const base={scanned:S.items.length,sites:rows.length,failed:bad,why:Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,c])=>c+" "+k).join(", "),err:$("st").textContent.indexOf("Update failed")===0?$("st").textContent:""};
     const imgs=[];
     if(v.length){if(v[0].img)imgs.push(v[0].img);

@@ -10,6 +10,10 @@ public class DailyReceiver extends BroadcastReceiver {
         WidgetCore.schedule(c);
         if (WidgetCore.DAILY.equals(i.getAction())) {
             WidgetCore.runNow(c);
+        } else {
+            // after a reboot or an app update, put the saved results back on the widgets
+            WidgetCore.draw(c);
+            WidgetCore.runIfMissing(c);
         }
     }
 }

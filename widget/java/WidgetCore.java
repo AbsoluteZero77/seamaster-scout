@@ -321,7 +321,7 @@ public class WidgetCore {
             t.setShadowLayer(0, 0, 0, 0);
             t.setTextSize(42);
             t.setColor(Color.WHITE);
-            w = t.measureText(price) + 38;
+            float w = t.measureText(price) + 38;
             RectF pr = new RectF(S - w - 14, S - 78, S - 14, S - 18);
             p.setShader(new LinearGradient(0, pr.top, 0, pr.bottom, 0xFF2A8AC0, 0xFF0B3F64, Shader.TileMode.CLAMP));
             cv.drawRoundRect(pr, 30, 30, p);

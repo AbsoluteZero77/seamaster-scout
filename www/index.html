@@ -203,7 +203,7 @@ async function update(){
   const tick=()=>{$("st").textContent="Checked "+done+" of "+jobs.length+" sources…";if(done<jobs.length&&Date.now()-last>1200){last=Date.now();const u=merge();if(u.size){S.items=[...u.values()];render("Checked "+done+"/"+jobs.length+" · ")}}};
   tick();
   const exec=async j=>{
-    let h=await get(j.url,j.enc),u=j.url,it=extract(h,u,j.tag,j.gen);if(!it.length&&j.alt){h=await get(j.alt,j.enc);u=j.alt;it=extract(h,u,j.tag,j.gen)}
+    let h=await get(j.url,j.enc),u=j.url,it=extract(h,u,j.tag,j.gen);if(!it.length&&j.alt){try{const h2=await get(j.alt,j.enc),it2=extract(h2,j.alt,j.tag,j.gen);if(it2.length){h=h2;u=j.alt;it=it2}}catch(e){}}
     info.push(j.tag+": "+h.length+" chars, "+it.length+" listings ["+diag(h)+"]");it.forEach(x=>{x.st=x.st||j.st||"";x.fl=x.st?!ONLINE.test(x.st):!!j.fl;x.area=x.st?areaOf(x.st):undefined});return it};
   const run=async()=>{while(next<jobs.length){const k=next++;try{res[k]={status:"fulfilled",value:await exec(jobs[k])}}catch(e){res[k]={status:"rejected",reason:e}}done++;tick()}};
   await Promise.all(Array.from({length:Math.min(6,jobs.length)},run));
@@ -239,7 +239,7 @@ function renderShops(){
 $("cua").onclick=()=>{const u=$("cu").value.trim();try{new URL(u)}catch(e){$("st").textContent="That doesn't look like a web address.";return}const c=L.get("custom",[]);if(!c.includes(u))c.push(u);L.set("custom",c);$("cu").value="";update()};
 $("cuc").onclick=()=>{L.set("custom",[]);update()};
 const ref=n=>{const m=n.match(/\b(2[01]\d)\.?(\d{2})\.?(\d{2})\.?(\d{2})\.?0?(\d{2})\.?(\d{3})\b/);return m?m.slice(1):null};
-const PRE=/\b(?:2220|2222|2230|2231|2232|2531|2532)[.\-\s]?80/;
+const PRE=/\b(?:2220|2222|2230|2231|2232|2254|2531|2532)[.\-\s]?\d\d/;
 function colourOf(n,f){
   if(/\b(?:2222|2531)[.\-\s]?80/.test(n))return"blue";if(/\b(?:2220|2532)[.\-\s]?80/.test(n))return"black";
   if(f&&(f[0]==="210"||f[0]==="212"))return({"01":"black","03":"blue","10":"green","04":"white"})[f[4]]||"other";
@@ -267,6 +267,7 @@ function spec(n,chip){
   if(chip==="pre"&&e!=="pre")return"not pre-ceramic";
   if(chip==="post"&&e!=="smpc"&&e!=="wave")return"not post-ceramic";
   const c=colourOf(n,f),ok=e==="pre"?["blue"]:e==="smpc"?["black","blue"]:["black","blue","green","white"];
+  if(e==="pre"&&!/\b(?:2222|2531)[.\-\s]?80/.test(n)&&!c.includes("blue"))return"pre-ceramic: blue only";
   if(c==="other"||(c&&!ok.some(x=>c.includes(x))))return e==="pre"?"pre-ceramic: blue only":"other dial colour";
   return"";
 }
@@ -351,17 +352,22 @@ const Mu=(()=>{let ctx,m,timer,on=false,nextT=0,step=0;const SP=60/108/4,hz=n=>4
 $("mu").onclick=()=>Mu.toggle();
 if(L.get("music",false)){const r=e=>{if(e.target.closest("#mu"))return;removeEventListener("pointerdown",r);if(!Mu.on)Mu.toggle()};addEventListener("pointerdown",r)}
 async function widgetRun(){
-  try{const cat=(location.search.match(/[?&]cat=(\w+)/)||[])[1];S.mode="japan";S.w=["all","pre","post"].includes(cat)?cat:"all";applyDef();$("max").value="";$("min").value="";await update();
-    const o=opts(),rc={},v=[];
-    S.items.forEach(i=>{const r=why(i,o);if(r)rc[r]=(rc[r]||0)+1;else v.push(i)});
-    v.sort((a,b)=>a.p-b.p);
-    const rows=[...$("dgl").children],bad=S.failedCore||0;
-    const base={scanned:S.items.length,sites:rows.length,failed:bad,why:Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,c])=>c+" "+k).join(", "),err:$("st").textContent.indexOf("Update failed")===0?$("st").textContent:""};
-    const imgs=[];
-    if(v.length){if(v[0].img)imgs.push(v[0].img);
-      try{const h=await get(v[0].h),m=h.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i)||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);if(m)imgs.push(new URL(m[1].replace(/&amp;/g,"&"),v[0].h).href)}catch(e){}}
-    Android.report(JSON.stringify(v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,s:v[0].tag,n:v.length,...base}:{ok:0,...base}));
-  }catch(e){Android.report(JSON.stringify({ok:0,err:String(e&&e.message||e)}))}
+  const cs=(((location.search.match(/[?&]cats=([\w,]+)/)||[])[1])||"all").split(",").filter(x=>["all","pre","post"].includes(x)),list=cs.length?cs:["all"];
+  try{
+    S.mode="japan";S.w="all";$("max").value="";$("min").value="";await update();
+    const o=opts(),rows=[...$("dgl").children];
+    const base={scanned:S.items.length,sites:rows.length,failed:S.failedCore||0,err:$("st").textContent.indexOf("Update failed")===0?$("st").textContent:""},multi={};
+    for(const cat of list){
+      S.w=cat;const rc={},v=[];
+      S.items.forEach(i=>{const r=why(i,o);if(r)rc[r]=(rc[r]||0)+1;else v.push(i)});
+      v.sort((a,b)=>a.p-b.p);
+      const w2=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,c])=>c+" "+k).join(", "),imgs=[];
+      if(v.length){if(v[0].img)imgs.push(v[0].img);
+        try{const h=await get(v[0].h),m=h.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i)||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);if(m)imgs.push(new URL(m[1].replace(/&amp;/g,"&"),v[0].h).href)}catch(e){}}
+      multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
+    }
+    Android.report(JSON.stringify({multi}));
+  }catch(e){const multi={};for(const cat of list)multi[cat]={ok:0,err:String(e&&e.message||e)};Android.report(JSON.stringify({multi}))}
 }
 if(/[?&]widget=1/.test(location.search)&&window.Android)widgetRun();
 else{if(innerWidth>760)$("fd").open=true;

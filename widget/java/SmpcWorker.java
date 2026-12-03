@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Iterator;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -85,18 +86,31 @@ public class SmpcWorker extends Worker {
 
     static class Bridge {
         final Context c;
-        final String cat;
         final CountDownLatch done;
 
-        Bridge(Context c, String cat, CountDownLatch done) {
+        Bridge(Context c, CountDownLatch done) {
             this.c = c;
-            this.cat = cat;
             this.done = done;
         }
 
         @JavascriptInterface
         public void report(String json) {
-            WidgetCore.save(c, cat, json);
+            try {
+                JSONObject o = new JSONObject(json);
+                JSONObject multi = o.optJSONObject("multi");
+                if (multi != null) {
+                    Iterator<String> it = multi.keys();
+                    while (it.hasNext()) {
+                        String k = it.next();
+                        JSONObject one = multi.optJSONObject(k);
+                        if (one != null) {
+                            WidgetCore.save(c, k, one.toString());
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                // ignore a bad report
+            }
             done.countDown();
         }
     }
@@ -106,46 +120,51 @@ public class SmpcWorker extends Worker {
     public Result doWork() {
         final Context c = getApplicationContext();
         String[] cats = WidgetCore.activeCats(c);
-        for (int ci = 0; ci < cats.length; ci++) {
-            final String cat = cats[ci];
-            final CountDownLatch done = new CountDownLatch(1);
-            final WebView[] holder = new WebView[1];
-            final Http[] http = new Http[1];
-            new Handler(Looper.getMainLooper()).post(new Runnable() {
-                @Override
-                public void run() {
-                    WebView w = new WebView(c);
-                    holder[0] = w;
-                    http[0] = new Http(w);
-                    WebSettings s = w.getSettings();
-                    s.setJavaScriptEnabled(true);
-                    s.setDomStorageEnabled(true);
-                    s.setAllowFileAccess(true);
-                    w.addJavascriptInterface(http[0], "NativeHttp");
-                    w.addJavascriptInterface(new Bridge(c, cat, done), "Android");
-                    w.loadUrl("file:///android_asset/public/index.html?widget=1&cat=" + cat);
-                    w.onResume();
-                    w.resumeTimers();
-                }
-            });
-            try {
-                done.await(3, TimeUnit.MINUTES);
-            } catch (InterruptedException e) {
-                // fall through
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < cats.length; i++) {
+            if (i > 0) {
+                sb.append(",");
             }
-            new Handler(Looper.getMainLooper()).post(new Runnable() {
-                @Override
-                public void run() {
-                    if (http[0] != null) {
-                        http[0].dead = true;
-                        http[0].pool.shutdownNow();
-                    }
-                    if (holder[0] != null) {
-                        holder[0].destroy();
-                    }
-                }
-            });
+            sb.append(cats[i]);
         }
+        final String list = sb.toString();
+        final CountDownLatch done = new CountDownLatch(1);
+        final WebView[] holder = new WebView[1];
+        final Http[] http = new Http[1];
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                WebView w = new WebView(c);
+                holder[0] = w;
+                http[0] = new Http(w);
+                WebSettings s = w.getSettings();
+                s.setJavaScriptEnabled(true);
+                s.setDomStorageEnabled(true);
+                s.setAllowFileAccess(true);
+                w.addJavascriptInterface(http[0], "NativeHttp");
+                w.addJavascriptInterface(new Bridge(c, done), "Android");
+                w.loadUrl("file:///android_asset/public/index.html?widget=1&cats=" + list);
+                w.onResume();
+                w.resumeTimers();
+            }
+        });
+        try {
+            done.await(5, TimeUnit.MINUTES);
+        } catch (InterruptedException e) {
+            // fall through
+        }
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                if (http[0] != null) {
+                    http[0].dead = true;
+                    http[0].pool.shutdownNow();
+                }
+                if (holder[0] != null) {
+                    holder[0].destroy();
+                }
+            }
+        });
         WidgetCore.schedule(c);
         WidgetCore.draw(c);
         return Result.success();

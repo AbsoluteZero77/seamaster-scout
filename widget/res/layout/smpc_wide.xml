@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/ww_card1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_bg" />
+
+        <TextView
+            android:id="@+id/ww_ref1"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|left"
+            android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="6"
+            android:text="\u21bb"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ww_mode1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|right"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/mode_pill"
+            android:paddingBottom="3dp"
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp"
+            android:paddingTop="3dp"
+            android:text="Pre-ceramic \u25be"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginLeft="4dp">
+
+        <ImageView
+            android:id="@+id/ww_card2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_bg" />
+
+        <TextView
+            android:id="@+id/ww_ref2"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|left"
+            android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="6"
+            android:text="\u21bb"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ww_mode2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|right"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/mode_pill"
+            android:paddingBottom="3dp"
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp"
+            android:paddingTop="3dp"
+            android:text="Post-ceramic \u25be"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</LinearLayout>

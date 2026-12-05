@@ -264,8 +264,11 @@ function spec(n,chip){
   if(/アクアテラ|aqua ?terra|プラネット|planet|ploprof|プロプロフ|スピードマスター|speedmaster/i.test(n)&&!/ダイバー|diver/i.test(n))return"other model";
   const z=sizeOf(n,f);if(z&&z<41)return"under 41mm";
   if(hasComp(n,f))return"has a complication";
+  if(!e)return"no reference number - can't tell which model";
   if(chip==="pre"&&e!=="pre")return"not pre-ceramic";
   if(chip==="post"&&e!=="smpc"&&e!=="wave")return"not post-ceramic";
+  if(chip==="smpc"&&e!=="smpc")return"not SMPc";
+  if(chip==="wave"&&e!=="wave")return"not wave dial";
   const c=colourOf(n,f),ok=e==="pre"?["blue"]:e==="smpc"?["black","blue"]:["black","blue","green","white"];
   if(e==="pre"&&!/\b(?:2222|2531)[.\-\s]?80/.test(n)&&!c.includes("blue"))return"pre-ceramic: blue only";
   if(c==="other"||(c&&!ok.some(x=>c.includes(x))))return e==="pre"?"pre-ceramic: blue only":"other dial colour";
@@ -352,7 +355,7 @@ const Mu=(()=>{let ctx,m,timer,on=false,nextT=0,step=0;const SP=60/108/4,hz=n=>4
 $("mu").onclick=()=>Mu.toggle();
 if(L.get("music",false)){const r=e=>{if(e.target.closest("#mu"))return;removeEventListener("pointerdown",r);if(!Mu.on)Mu.toggle()};addEventListener("pointerdown",r)}
 async function widgetRun(){
-  const cs=(((location.search.match(/[?&]cats=([\w,]+)/)||[])[1])||"all").split(",").filter(x=>["all","pre","post"].includes(x)),list=cs.length?cs:["all"];
+  const cs=(((location.search.match(/[?&]cats=([\w,]+)/)||[])[1])||"all").split(",").filter(x=>["all","pre","post","smpc","wave"].includes(x)),list=cs.length?cs:["all"];
   try{
     S.mode="japan";S.w="all";$("max").value="";$("min").value="";await update();
     const o=opts(),rows=[...$("dgl").children];

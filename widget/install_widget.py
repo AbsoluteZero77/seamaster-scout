@@ -20,6 +20,10 @@ if "SmpcWidgetProvider" not in s:
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/smpc_widget_info" />
         </receiver>
+        <receiver android:name=".WideWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/smpc_wide_info" />
+        </receiver>
         <receiver android:name=".DailyReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

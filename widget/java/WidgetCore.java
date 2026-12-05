@@ -47,8 +47,9 @@ public class WidgetCore {
     static final String REFRESH = "com.matthew.seamasterscout.REFRESH";
     static final String DAILY = "com.matthew.seamasterscout.DAILY";
     static final String MODE = "com.matthew.seamasterscout.MODE";
-    static final String[] CATS = {"all", "pre", "post"};
-    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic"};
+    static final String MODEW = "com.matthew.seamasterscout.MODEW";
+    static final String[] CATS = {"all", "pre", "post", "smpc", "wave"};
+    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm", "Wave dial 2018+"};
 
     static String cat(Context c, int id) {
         SharedPreferences p = c.getSharedPreferences("smpc", 0);
@@ -80,12 +81,22 @@ public class WidgetCore {
 
     // The distinct choices currently on the home screen (the worker checks each one).
     static String[] activeCats(Context c) {
-        int[] ids = AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
         ArrayList<String> out = new ArrayList<String>();
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
         for (int id : ids) {
             String x = cat(c, id);
             if (!out.contains(x)) {
                 out.add(x);
+            }
+        }
+        int[] wids = m.getAppWidgetIds(new ComponentName(c, WideWidgetProvider.class));
+        for (int id : wids) {
+            for (int h = 1; h <= 2; h++) {
+                String x = catW(c, id, h);
+                if (!out.contains(x)) {
+                    out.add(x);
+                }
             }
         }
         if (out.isEmpty()) {
@@ -94,7 +105,12 @@ public class WidgetCore {
         return out.toArray(new String[0]);
     }
 
+    // Start a check only if something has no result yet and one has not just run.
     static void runIfMissing(Context c) {
+        long last = c.getSharedPreferences("smpc", 0).getLong("lastRun", 0);
+        if (System.currentTimeMillis() - last < 180000) {
+            return;
+        }
         String[] cs = activeCats(c);
         for (int n = 0; n < cs.length; n++) {
             if (sp(c, cs[n]).getInt("ok", -1) == -1) {
@@ -152,7 +168,7 @@ public class WidgetCore {
     static void runNow(Context c) {
         Constraints cons = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
         OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(SmpcWorker.class).setConstraints(cons).build();
-        WorkManager.getInstance(c).enqueueUniqueWork("smpc-check", ExistingWorkPolicy.REPLACE, req);
+        WorkManager.getInstance(c).enqueueUniqueWork("smpc-check", ExistingWorkPolicy.KEEP, req);
     }
 
     static final String UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
@@ -217,6 +233,13 @@ public class WidgetCore {
             JSONObject o = new JSONObject(json);
             SharedPreferences p = sp(c, cat);
             SharedPreferences.Editor e = p.edit();
+            boolean healthy = o.optInt("sites") > 0 && o.optInt("failed") * 4 <= o.optInt("sites") && o.optInt("scanned") > 0;
+            if (o.optInt("ok") != 1 && p.getInt("ok", -1) == 1 && !healthy) {
+                // a bad run must never wipe a good result
+                e.putLong("t", System.currentTimeMillis());
+                e.apply();
+                return;
+            }
             e.putLong("t", System.currentTimeMillis());
             if (o.optInt("ok") == 1) {
                 String url = o.optString("u");
@@ -283,7 +306,6 @@ public class WidgetCore {
         } catch (Exception ex) {
             // keep the last good result
         }
-        draw(c);
     }
 
     static String clip(String t, int n) {
@@ -348,31 +370,14 @@ public class WidgetCore {
         return out;
     }
 
-    static void draw(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
-        if (ids == null) {
-            return;
-        }
-        for (int id : ids) {
-            drawOne(c, m, id);
-        }
-    }
-
-    static void drawOne(Context c, AppWidgetManager m, int id) {
-        try {
-            drawOne2(c, m, id);
-        } catch (Exception e) {
-            // never let a drawing problem break the widget
-        }
-    }
-
-    static void drawOne2(Context c, AppWidgetManager m, int id) {
-        String cat = cat(c, id);
+    static String sig(Context c, String cat) {
         SharedPreferences sp = sp(c, cat);
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.smpc_widget);
-        Intent open;
-        Bitmap bmp;
+        File f = new File(c.getFilesDir(), "smpc_" + cat + ".png");
+        return cat + "|" + sp.getInt("ok", -1) + "|" + sp.getLong("p", 0) + "|" + sp.getString("url", "") + "|" + sp.getBoolean("img", false) + "|" + (f.exists() ? f.lastModified() : 0) + "|" + sp.getString("err", "") + "|" + sp.getInt("scanned", 0);
+    }
+
+    static Bitmap cardFor(Context c, String cat) {
+        SharedPreferences sp = sp(c, cat);
         if (sp.getInt("ok", -1) == 1) {
             Bitmap photo = null;
             File f = new File(c.getFilesDir(), "smpc_" + cat + ".png");
@@ -380,30 +385,134 @@ public class WidgetCore {
                 photo = BitmapFactory.decodeFile(f.getAbsolutePath());
             }
             String price = "\u00a5" + NumberFormat.getInstance(Locale.US).format(sp.getLong("p", 0));
-            bmp = card(photo, price, sp.getString("shop", ""), "", "");
-            open = new Intent(Intent.ACTION_VIEW, Uri.parse(sp.getString("url", "https://www.google.com")));
-        } else if (sp.getInt("ok", -1) == 0) {
+            return card(photo, price, sp.getString("shop", ""), "", "");
+        }
+        if (sp.getInt("ok", -1) == 0) {
             String err = sp.getString("err", "");
             String l2 = err.length() > 0 ? err : sp.getInt("scanned", 0) + " listings, " + (sp.getInt("sites", 0) - sp.getInt("failed", 0)) + "/" + sp.getInt("sites", 0) + " sites";
-            bmp = card(null, null, "", "None found", l2);
-            open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            return card(null, null, "", "None found", l2);
+        }
+        return card(null, null, "", LABELS[idx(cat)], "Checking\u2026 tap \u21bb to retry");
+    }
+
+    static Intent openFor(Context c, String cat) {
+        SharedPreferences sp = sp(c, cat);
+        Intent open;
+        if (sp.getInt("ok", -1) == 1) {
+            open = new Intent(Intent.ACTION_VIEW, Uri.parse(sp.getString("url", "https://www.google.com")));
         } else {
-            bmp = card(null, null, "", LABELS[idx(cat)], "Checking\u2026 tap \u21bb to retry");
             open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         }
-        v.setImageViewBitmap(R.id.w_card, bmp);
-        v.setTextViewText(R.id.w_mode, LABELS[idx(cat)] + " \u25be");
-        Intent md = new Intent(c, SmpcWidgetProvider.class);
-        md.setAction(MODE);
-        md.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
-        v.setOnClickPendingIntent(R.id.w_mode, PendingIntent.getBroadcast(c, id * 10 + 3, md, flags()));
         if (open != null) {
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, id * 10 + 1, open, flags()));
         }
-        Intent rf = new Intent(c, SmpcWidgetProvider.class);
+        return open;
+    }
+
+    // force = true when the phone asks for a fresh draw; false = only if something changed.
+    static void draw(Context c) {
+        draw(c, true);
+    }
+
+    static void draw(Context c, boolean force) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, SmpcWidgetProvider.class));
+        for (int id : ids) {
+            drawOne(c, m, id, force);
+        }
+        int[] wids = m.getAppWidgetIds(new ComponentName(c, WideWidgetProvider.class));
+        for (int id : wids) {
+            drawWide(c, m, id, force);
+        }
+    }
+
+    static void drawOne(Context c, AppWidgetManager m, int id, boolean force) {
+        try {
+            String cat = cat(c, id);
+            String sg = sig(c, cat);
+            SharedPreferences gp = c.getSharedPreferences("smpc", 0);
+            if (!force && sg.equals(gp.getString("sig_" + id, ""))) {
+                return;
+            }
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.smpc_widget);
+            v.setImageViewBitmap(R.id.w_card, cardFor(c, cat));
+            v.setTextViewText(R.id.w_mode, LABELS[idx(cat)] + " \u25be");
+            Intent md = new Intent(c, SmpcWidgetProvider.class);
+            md.setAction(MODE);
+            md.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+            v.setOnClickPendingIntent(R.id.w_mode, PendingIntent.getBroadcast(c, id * 10 + 3, md, flags()));
+            Intent open = openFor(c, cat);
+            if (open != null) {
+                v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, id * 10 + 1, open, flags()));
+            }
+            Intent rf = new Intent(c, SmpcWidgetProvider.class);
+            rf.setAction(REFRESH);
+            v.setOnClickPendingIntent(R.id.w_refresh, PendingIntent.getBroadcast(c, id * 10 + 2, rf, flags()));
+            m.updateAppWidget(id, v);
+            gp.edit().putString("sig_" + id, sg).apply();
+        } catch (Exception e) {
+            // never let a drawing problem break the widget
+        }
+    }
+
+    // ---- the wide 4x2 widget: two choices side by side ----
+    static String catW(Context c, int id, int half) {
+        SharedPreferences p = c.getSharedPreferences("smpc", 0);
+        String x = p.getString("wcat_" + id + "_" + half, "");
+        if (idx(x) >= 0) {
+            return x;
+        }
+        String d = half == 1 ? "pre" : "post";
+        p.edit().putString("wcat_" + id + "_" + half, d).apply();
+        return d;
+    }
+
+    static void cycleW(Context c, int id, int half) {
+        String next = CATS[(idx(catW(c, id, half)) + 1) % CATS.length];
+        c.getSharedPreferences("smpc", 0).edit().putString("wcat_" + id + "_" + half, next).apply();
+        draw(c, true);
+        runNow(c);
+    }
+
+    static void wideClicks(Context c, RemoteViews v, int id, int half, String cat) {
+        int modeId = half == 1 ? R.id.ww_mode1 : R.id.ww_mode2;
+        int cardId = half == 1 ? R.id.ww_card1 : R.id.ww_card2;
+        int refId = half == 1 ? R.id.ww_ref1 : R.id.ww_ref2;
+        int off = half == 1 ? 4 : 5;
+        Intent md = new Intent(c, WideWidgetProvider.class);
+        md.setAction(MODEW);
+        md.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        md.putExtra("half", half);
+        v.setOnClickPendingIntent(modeId, PendingIntent.getBroadcast(c, id * 10 + off, md, flags()));
+        Intent open = openFor(c, cat);
+        if (open != null) {
+            v.setOnClickPendingIntent(cardId, PendingIntent.getActivity(c, id * 10 + off + 2, open, flags()));
+        }
+        Intent rf = new Intent(c, WideWidgetProvider.class);
         rf.setAction(REFRESH);
-        v.setOnClickPendingIntent(R.id.w_refresh, PendingIntent.getBroadcast(c, id * 10 + 2, rf, flags()));
-        m.updateAppWidget(id, v);
+        v.setOnClickPendingIntent(refId, PendingIntent.getBroadcast(c, id * 10 + off + 4, rf, flags()));
+    }
+
+    static void drawWide(Context c, AppWidgetManager m, int id, boolean force) {
+        try {
+            String c1 = catW(c, id, 1);
+            String c2 = catW(c, id, 2);
+            String sg = sig(c, c1) + "##" + sig(c, c2);
+            SharedPreferences gp = c.getSharedPreferences("smpc", 0);
+            if (!force && sg.equals(gp.getString("sig_" + id, ""))) {
+                return;
+            }
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.smpc_wide);
+            v.setImageViewBitmap(R.id.ww_card1, cardFor(c, c1));
+            v.setImageViewBitmap(R.id.ww_card2, cardFor(c, c2));
+            v.setTextViewText(R.id.ww_mode1, LABELS[idx(c1)] + " \u25be");
+            v.setTextViewText(R.id.ww_mode2, LABELS[idx(c2)] + " \u25be");
+            wideClicks(c, v, id, 1, c1);
+            wideClicks(c, v, id, 2, c2);
+            m.updateAppWidget(id, v);
+            gp.edit().putString("sig_" + id, sg).apply();
+        } catch (Exception e) {
+            // never let a drawing problem break the widget
+        }
     }
 }

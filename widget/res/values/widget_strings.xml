@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_desc">Cheapest Omega Seamaster Diver 300M in Japan. Pick All, Pre-ceramic or Post-ceramic, and add two widgets to track two at once. Checked daily at 6 pm NZ time.</string>
+    <string name="widget_desc">Cheapest Omega Seamaster Diver 300M in Japan. Tap the pill to choose All, Pre-ceramic, Post-ceramic, SMPc or Wave dial. Checked daily at 6 pm NZ time.</string>
+    <string name="widget_wide_desc">Two cheapest-watch cards side by side (4x2). Tap each pill to choose which watch it tracks. Checked daily at 6 pm NZ time.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.matthew.seamasterscout;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
@@ -32,7 +33,7 @@ public class SmpcWorker extends Worker {
     // Fetches pages in parallel (8 at a time) and hands each result back to the page.
     static class Http {
         final WebView w;
-        final ExecutorService pool = Executors.newFixedThreadPool(8);
+        final ExecutorService pool = Executors.newFixedThreadPool(5);
         final Handler main = new Handler(Looper.getMainLooper());
         volatile boolean dead = false;
 
@@ -65,7 +66,8 @@ public class SmpcWorker extends Worker {
                 h.setReadTimeout(20000);
                 h.setInstanceFollowRedirects(true);
                 h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36");
-                h.setRequestProperty("Accept-Language", "ja");
+                h.setRequestProperty("Accept-Language", "ja,en;q=0.8");
+                h.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
                 if (h.getResponseCode() >= 400) {
                     return "";
                 }
@@ -111,6 +113,7 @@ public class SmpcWorker extends Worker {
             } catch (Exception e) {
                 // ignore a bad report
             }
+            WidgetCore.draw(c, false);
             done.countDown();
         }
     }
@@ -119,6 +122,7 @@ public class SmpcWorker extends Worker {
     @Override
     public Result doWork() {
         final Context c = getApplicationContext();
+        c.getSharedPreferences("smpc", 0).edit().putLong("lastRun", System.currentTimeMillis()).apply();
         String[] cats = WidgetCore.activeCats(c);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cats.length; i++) {
@@ -166,7 +170,18 @@ public class SmpcWorker extends Worker {
             }
         });
         WidgetCore.schedule(c);
-        WidgetCore.draw(c);
+        WidgetCore.draw(c, false);
+        boolean retry = false;
+        for (int n = 0; n < cats.length; n++) {
+            SharedPreferences sp = WidgetCore.sp(c, cats[n]);
+            int ok = sp.getInt("ok", -1);
+            if (ok == -1 || (ok == 0 && sp.getInt("failed", 0) * 4 > sp.getInt("sites", 0))) {
+                retry = true;
+            }
+        }
+        if (retry && getRunAttemptCount() < 2) {
+            return Result.retry();
+        }
         return Result.success();
     }
 }

@@ -24,6 +24,7 @@ public class SmpcWidgetProvider extends AppWidgetProvider {
         SharedPreferences.Editor e = c.getSharedPreferences("smpc", 0).edit();
         for (int id : ids) {
             e.remove("cat_" + id);
+            e.remove("sig_" + id);
         }
         e.apply();
     }

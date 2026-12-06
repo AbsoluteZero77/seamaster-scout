@@ -137,6 +137,7 @@ async function get(url,enc){
     const r=await tmo(fetch("/proxy?url="+encodeURIComponent(url)),15000);if(!r.ok){const e=Error(r.status==404?"No local server. Run server.py and open localhost:8000":"HTTP "+r.status);e.hard=r.status<500&&r.status!==429;throw e}return r.text();
   }catch(e){if(i||e.hard)throw e;await new Promise(r=>setTimeout(r,400))}}
 }
+function absImg(u,base){if(!u)return"";u=String(u).trim();try{u=new URL(u.indexOf("//")===0?"https:"+u:u,base).href}catch(e){return""}return u.replace(/^http:\/\//i,"https://")}
 const ITEM=/\/jp\/auction\/|\/shop\/g\/|\/SHOP\/(?:U|z|used)-|\/items\/\d+|\/products\/[\w-]+|komehyo\.jp\/product\//;
 function pic(b,base){
   for(const i of b.querySelectorAll("img,source")){
@@ -204,7 +205,7 @@ async function update(){
   tick();
   const exec=async j=>{
     let h=await get(j.url,j.enc),u=j.url,it=extract(h,u,j.tag,j.gen);if(!it.length&&j.alt){try{const h2=await get(j.alt,j.enc),it2=extract(h2,j.alt,j.tag,j.gen);if(it2.length){h=h2;u=j.alt;it=it2}}catch(e){}}
-    info.push(j.tag+": "+h.length+" chars, "+it.length+" listings ["+diag(h)+"]");it.forEach(x=>{x.st=x.st||j.st||"";x.fl=x.st?!ONLINE.test(x.st):!!j.fl;x.area=x.st?areaOf(x.st):undefined});return it};
+    info.push(j.tag+": "+h.length+" chars, "+it.length+" listings ["+diag(h)+"]");it.forEach(x=>{x.img=absImg(x.img,u);x.st=x.st||j.st||"";x.fl=x.st?!ONLINE.test(x.st):!!j.fl;x.area=x.st?areaOf(x.st):undefined});return it};
   const run=async()=>{while(next<jobs.length){const k=next++;try{res[k]={status:"fulfilled",value:await exec(jobs[k])}}catch(e){res[k]={status:"rejected",reason:e}}done++;tick()}};
   await Promise.all(Array.from({length:Math.min(6,jobs.length)},run));
   const again=[];res.forEach((r,k)=>{if(r&&r.status==="rejected"&&!jobs[k].opt&&!(r.reason&&r.reason.hard))again.push(k)});
@@ -364,10 +365,15 @@ async function widgetRun(){
       S.w=cat;const rc={},v=[];
       S.items.forEach(i=>{const r=why(i,o);if(r)rc[r]=(rc[r]||0)+1;else v.push(i)});
       v.sort((a,b)=>a.p-b.p);
-      const w2=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,c])=>c+" "+k).join(", "),imgs=[];
-      if(v.length){if(v[0].img)imgs.push(v[0].img);
-        try{const h=await get(v[0].h),m=h.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i)||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);if(m)imgs.push(new URL(m[1].replace(/&amp;/g,"&"),v[0].h).href)}catch(e){}}
-      multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
+      const w2=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,c])=>c+" "+k).join(", "),imgs=[];let idbg="";
+      if(v.length){const add=u=>{u=absImg(u,v[0].h);if(u&&!imgs.includes(u))imgs.push(u)};
+        add(v[0].img);
+        try{const h=await get(v[0].h);
+          for(const re of[/<meta[^>]+(?:property|name)=["']og:image["'][^>]*content=["']([^"']+)["']/i,/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:image["']/i,/<meta[^>]+(?:property|name)=["']twitter:image["'][^>]*content=["']([^"']+)["']/i,/<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i,/"image"\s*:\s*"(https?:[^"]+)"/i]){const m=h.match(re);if(m)add(m[1].replace(/&amp;/g,"&").replace(/\\\//g,"/"))}
+          const im=h.match(/<img[^>]+src=["'](https?:\/\/[^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);if(im)add(im[1].replace(/&amp;/g,"&"));
+        }catch(e){idbg="page fetch failed: "+((e&&e.message)||e)}
+        if(!imgs.length&&!idbg)idbg="no photo link on the listing page"}
+      multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,idbg,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
     }
     Android.report(JSON.stringify({multi}));
   }catch(e){const multi={};for(const cat of list)multi[cat]={ok:0,err:String(e&&e.message||e)};Android.report(JSON.stringify({multi}))}

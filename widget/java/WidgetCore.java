@@ -174,7 +174,24 @@ public class WidgetCore {
     static final String UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
 
     // Downloads a photo: follows redirects (even http to https), sends a referer, shrinks big images.
+    static String lastErr = "";
+
     static Bitmap loadBitmap(String u, String referer) {
+        if (u.startsWith("//")) {
+            u = "https:" + u;
+        }
+        if (u.startsWith("http://")) {
+            u = "https://" + u.substring(7);
+        }
+        lastErr = "";
+        Bitmap b = tryLoad(u, referer);
+        if (b == null) {
+            b = tryLoad(u, "");
+        }
+        return b;
+    }
+
+    static Bitmap tryLoad(String u, String referer) {
         String cur = u;
         for (int hop = 0; hop < 5; hop++) {
             try {
@@ -194,9 +211,13 @@ public class WidgetCore {
                         return null;
                     }
                     cur = new URL(new URL(cur), loc).toString();
+                    if (cur.startsWith("http://")) {
+                        cur = "https://" + cur.substring(7);
+                    }
                     continue;
                 }
                 if (code != 200) {
+                    lastErr = "HTTP " + code;
                     return null;
                 }
                 InputStream in = h.getInputStream();
@@ -220,8 +241,13 @@ public class WidgetCore {
                 }
                 BitmapFactory.Options o2 = new BitmapFactory.Options();
                 o2.inSampleSize = sample;
-                return BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+                Bitmap out = BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+                if (out == null) {
+                    lastErr = "unreadable image";
+                }
+                return out;
             } catch (Exception e) {
+                lastErr = e.getClass().getSimpleName();
                 return null;
             }
         }
@@ -260,6 +286,7 @@ public class WidgetCore {
                     cands.add(o.optString("img"));
                 }
                 File f = new File(c.getFilesDir(), "smpc_" + cat + ".png");
+                String note = cands.isEmpty() ? o.optString("idbg", "no photo link") : "";
                 boolean has = false;
                 for (String u : cands) {
                     if (u == null || u.length() == 0) {
@@ -267,6 +294,7 @@ public class WidgetCore {
                     }
                     Bitmap b = loadBitmap(u, url);
                     if (b == null) {
+                        note = lastErr;
                         continue;
                     }
                     try {
@@ -294,6 +322,7 @@ public class WidgetCore {
                     e.putString("imgFor", "");
                 }
                 e.putBoolean("img", has);
+                e.putString("imgNote", has ? "" : note);
             } else {
                 e.putInt("ok", 0);
                 e.putString("err", o.optString("err"));
@@ -357,6 +386,10 @@ public class WidgetCore {
                 t.setTextSize(24);
                 t.setColor(0xFFBFE3F2);
                 cv.drawText(clip(shop, 22), 24, 230, t);
+                if (l2 != null && l2.length() > 0) {
+                    t.setTextSize(19);
+                    cv.drawText(clip("no photo: " + l2, 30), 24, 266, t);
+                }
             } else {
                 t.setTextSize(32);
                 t.setColor(Color.WHITE);
@@ -373,7 +406,7 @@ public class WidgetCore {
     static String sig(Context c, String cat) {
         SharedPreferences sp = sp(c, cat);
         File f = new File(c.getFilesDir(), "smpc_" + cat + ".png");
-        return cat + "|" + sp.getInt("ok", -1) + "|" + sp.getLong("p", 0) + "|" + sp.getString("url", "") + "|" + sp.getBoolean("img", false) + "|" + (f.exists() ? f.lastModified() : 0) + "|" + sp.getString("err", "") + "|" + sp.getInt("scanned", 0);
+        return cat + "|" + sp.getInt("ok", -1) + "|" + sp.getLong("p", 0) + "|" + sp.getString("url", "") + "|" + sp.getBoolean("img", false) + "|" + (f.exists() ? f.lastModified() : 0) + "|" + sp.getString("err", "") + "|" + sp.getInt("scanned", 0) + "|" + sp.getString("imgNote", "");
     }
 
     static Bitmap cardFor(Context c, String cat) {
@@ -385,7 +418,7 @@ public class WidgetCore {
                 photo = BitmapFactory.decodeFile(f.getAbsolutePath());
             }
             String price = "\u00a5" + NumberFormat.getInstance(Locale.US).format(sp.getLong("p", 0));
-            return card(photo, price, sp.getString("shop", ""), "", "");
+            return card(photo, price, sp.getString("shop", ""), "", photo == null ? sp.getString("imgNote", "") : "");
         }
         if (sp.getInt("ok", -1) == 0) {
             String err = sp.getString("err", "");

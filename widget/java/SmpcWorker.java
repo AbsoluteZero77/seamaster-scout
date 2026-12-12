@@ -46,7 +46,7 @@ public class SmpcWorker extends Worker {
             pool.execute(new Runnable() {
                 @Override
                 public void run() {
-                    final String b = load(u);
+                    final String b = load(u, "");
                     main.post(new Runnable() {
                         @Override
                         public void run() {
@@ -59,7 +59,25 @@ public class SmpcWorker extends Worker {
             });
         }
 
-        static String load(String u) {
+        @JavascriptInterface
+        public void fetchRef(final String u, final String ref, final int id) {
+            pool.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final String b = load(u, ref);
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!dead) {
+                                w.evaluateJavascript("window.__nh(" + id + "," + JSONObject.quote(b) + ")", null);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        static String load(String u, String ref) {
             try {
                 HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
                 h.setConnectTimeout(12000);
@@ -67,7 +85,11 @@ public class SmpcWorker extends Worker {
                 h.setInstanceFollowRedirects(true);
                 h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36");
                 h.setRequestProperty("Accept-Language", "ja,en;q=0.8");
-                h.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+                boolean img = ref != null && ref.length() > 0;
+                h.setRequestProperty("Accept", img ? "image/webp,image/*,*/*;q=0.8" : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+                if (img) {
+                    h.setRequestProperty("Referer", ref);
+                }
                 if (h.getResponseCode() >= 400) {
                     return "";
                 }

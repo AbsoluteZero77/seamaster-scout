@@ -19,6 +19,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.util.Base64;
 import android.os.Build;
 import android.widget.RemoteViews;
 
@@ -188,6 +189,15 @@ public class WidgetCore {
         if (b == null) {
             b = tryLoad(u, "");
         }
+        if (b == null && lastErr.contains("Unknown")) {
+            // the phone's connection blipped: wait and try once more
+            try {
+                Thread.sleep(2500);
+            } catch (InterruptedException ie) {
+                // ignore
+            }
+            b = tryLoad(u, referer);
+        }
         return b;
     }
 
@@ -288,7 +298,36 @@ public class WidgetCore {
                 File f = new File(c.getFilesDir(), "smpc_" + cat + ".png");
                 String note = cands.isEmpty() ? o.optString("idbg", "no photo link") : "";
                 boolean has = false;
+                String photo = o.optString("photo", "");
+                if (photo.length() > 0) {
+                    try {
+                        byte[] data = Base64.decode(photo, Base64.DEFAULT);
+                        BitmapFactory.Options op = new BitmapFactory.Options();
+                        op.inJustDecodeBounds = true;
+                        BitmapFactory.decodeByteArray(data, 0, data.length, op);
+                        int sample = 1;
+                        while (op.outWidth / sample > 800) {
+                            sample *= 2;
+                        }
+                        BitmapFactory.Options o2 = new BitmapFactory.Options();
+                        o2.inSampleSize = sample;
+                        Bitmap pb = BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+                        if (pb != null) {
+                            float pr = Math.min(1f, 360f / Math.max(pb.getWidth(), pb.getHeight()));
+                            Bitmap ps = Bitmap.createScaledBitmap(pb, Math.max(1, (int) (pb.getWidth() * pr)), Math.max(1, (int) (pb.getHeight() * pr)), true);
+                            FileOutputStream pfo = new FileOutputStream(f);
+                            ps.compress(Bitmap.CompressFormat.PNG, 90, pfo);
+                            pfo.close();
+                            has = true;
+                        }
+                    } catch (Exception ex) {
+                        note = "bad photo data";
+                    }
+                }
                 for (String u : cands) {
+                    if (has) {
+                        break;
+                    }
                     if (u == null || u.length() == 0) {
                         continue;
                     }

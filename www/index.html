@@ -128,6 +128,7 @@ function open(k){
 }
 const dec=(bt,enc)=>{const cs=enc||((new TextDecoder("latin1").decode(bt.slice(0,3000)).match(/charset=["']?([\w-]+)/i)||[])[1])||"utf-8";try{return new TextDecoder(cs).decode(bt)}catch(e){return new TextDecoder().decode(bt)}};
 let __nid=0;const __ncb={};window.__nh=(id,b)=>{const f=__ncb[id];if(f){delete __ncb[id];f(b)}};
+function getB64(url,ref){return new Promise(res=>{if(!(window.NativeHttp&&NativeHttp.fetch))return res("");const id=++__nid;__ncb[id]=res;if(NativeHttp.fetchRef)NativeHttp.fetchRef(url,ref||"",id);else NativeHttp.fetch(url,id);setTimeout(()=>{if(__ncb[id]){delete __ncb[id];res("")}},20000)})}
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error("timed out")),ms))]);
 async function get(url,enc){
   const cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
@@ -360,6 +361,7 @@ async function widgetRun(){
   try{
     S.mode="japan";S.w="all";$("max").value="";$("min").value="";await update();
     const o=opts(),rows=[...$("dgl").children];
+    const pc={};
     const base={scanned:S.items.length,sites:rows.length,failed:S.failedCore||0,err:$("st").textContent.indexOf("Update failed")===0?$("st").textContent:""},multi={};
     for(const cat of list){
       S.w=cat;const rc={},v=[];
@@ -373,7 +375,9 @@ async function widgetRun(){
           const im=h.match(/<img[^>]+src=["'](https?:\/\/[^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);if(im)add(im[1].replace(/&amp;/g,"&"));
         }catch(e){idbg="page fetch failed: "+((e&&e.message)||e)}
         if(!imgs.length&&!idbg)idbg="no photo link on the listing page"}
-      multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,idbg,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
+      let photo="";
+      for(const u of imgs){if(pc[u]===undefined){const b=await getB64(u,v[0].h);pc[u]=(b&&b.length>3000&&b.length<3500000)?b:""}if(pc[u]){photo=pc[u];break}}
+      multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,idbg,photo,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
     }
     Android.report(JSON.stringify({multi}));
   }catch(e){const multi={};for(const cat of list)multi[cat]={ok:0,err:String(e&&e.message||e)};Android.report(JSON.stringify({multi}))}

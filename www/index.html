@@ -377,6 +377,7 @@ async function widgetRun(){
         if(!imgs.length&&!idbg)idbg="no photo link on the listing page"}
       let photo="";
       for(const u of imgs){if(pc[u]===undefined){const b=await getB64(u,v[0].h);pc[u]=(b&&b.length>3000&&b.length<3500000)?b:""}if(pc[u]){photo=pc[u];break}}
+      if(v.length&&!photo&&imgs.length)idbg="photo download failed: "+imgs.slice(0,2).map(u=>{try{return new URL(u).host}catch(e){return"bad address"}}).join(", ");
       multi[cat]=v.length?{ok:1,p:v[0].p,t:en(v[0].t),u:v[0].h,img:imgs[0]||"",imgs,idbg,photo,s:v[0].tag,n:v.length,...base,why:w2}:{ok:0,...base,why:w2};
     }
     Android.report(JSON.stringify({multi}));

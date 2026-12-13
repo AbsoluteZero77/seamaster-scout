@@ -348,6 +348,9 @@ public class WidgetCore {
                         has = false;
                     }
                 }
+                if (!has && !cands.isEmpty()) {
+                    note = o.optString("idbg", "") + " " + lastErr;
+                }
                 // Keep the photo we already have if this is still the same listing.
                 if (!has && f.exists() && url.equals(p.getString("imgFor", ""))) {
                     has = true;
@@ -426,8 +429,12 @@ public class WidgetCore {
                 t.setColor(0xFFBFE3F2);
                 cv.drawText(clip(shop, 22), 24, 230, t);
                 if (l2 != null && l2.length() > 0) {
-                    t.setTextSize(19);
-                    cv.drawText(clip("no photo: " + l2, 30), 24, 266, t);
+                    t.setTextSize(18);
+                    String nt = "no photo: " + l2;
+                    cv.drawText(clip(nt, 32), 24, 262, t);
+                    if (nt.length() > 32) {
+                        cv.drawText(clip(nt.substring(32), 32), 24, 286, t);
+                    }
                 }
             } else {
                 t.setTextSize(32);

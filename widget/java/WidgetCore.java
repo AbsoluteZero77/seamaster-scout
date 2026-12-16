@@ -49,8 +49,8 @@ public class WidgetCore {
     static final String DAILY = "com.matthew.seamasterscout.DAILY";
     static final String MODE = "com.matthew.seamasterscout.MODE";
     static final String MODEW = "com.matthew.seamasterscout.MODEW";
-    static final String[] CATS = {"all", "pre", "post", "smpc", "wave"};
-    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm", "Wave dial 2018+"};
+    static final String[] CATS = {"all", "pre", "post", "smpc", "wave", "aqua"};
+    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm", "Wave dial 2018+", "Aqua Terra"};
 
     static String cat(Context c, int id) {
         SharedPreferences p = c.getSharedPreferences("smpc", 0);

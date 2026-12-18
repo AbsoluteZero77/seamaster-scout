@@ -49,8 +49,8 @@ public class WidgetCore {
     static final String DAILY = "com.matthew.seamasterscout.DAILY";
     static final String MODE = "com.matthew.seamasterscout.MODE";
     static final String MODEW = "com.matthew.seamasterscout.MODEW";
-    static final String[] CATS = {"all", "pre", "post", "smpc", "wave", "aqua"};
-    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm", "Wave dial 2018+", "Aqua Terra"};
+    static final String[] CATS = {"all", "pre", "post", "smpc", "wave", "aqua", "speed"};
+    static final String[] LABELS = {"All Diver 300M", "Pre-ceramic", "Post-ceramic", "SMPc 41mm", "Wave dial 2018+", "Aqua Terra", "Speedmaster"};
 
     static String cat(Context c, int id) {
         SharedPreferences p = c.getSharedPreferences("smpc", 0);
@@ -190,6 +190,13 @@ public class WidgetCore {
             b = tryLoad(u, "");
         }
         if (b == null && lastErr.contains("Unknown")) {
+            // the phone's own name lookup failed: ask a public one over HTTPS instead
+            byte[] d = DohHttp.bytes(u, referer);
+            if (d != null) {
+                b = decodeBytes(d);
+            }
+        }
+        if (b == null && lastErr.contains("Unknown")) {
             // the phone's connection blipped: wait and try once more
             try {
                 Thread.sleep(2500);
@@ -199,6 +206,19 @@ public class WidgetCore {
             b = tryLoad(u, referer);
         }
         return b;
+    }
+
+    static Bitmap decodeBytes(byte[] data) {
+        BitmapFactory.Options op = new BitmapFactory.Options();
+        op.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(data, 0, data.length, op);
+        int sample = 1;
+        while (op.outWidth / sample > 800) {
+            sample *= 2;
+        }
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        return BitmapFactory.decodeByteArray(data, 0, data.length, o2);
     }
 
     static Bitmap tryLoad(String u, String referer) {

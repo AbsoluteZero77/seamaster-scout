@@ -102,6 +102,14 @@ public class SmpcWorker extends Worker {
                 }
                 in.close();
                 return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (java.net.UnknownHostException e) {
+                if (ref != null && ref.length() > 0) {
+                    byte[] d = DohHttp.bytes(u, ref);
+                    if (d != null) {
+                        return Base64.encodeToString(d, Base64.NO_WRAP);
+                    }
+                }
+                return "";
             } catch (Exception e) {
                 return "";
             }

@@ -38,6 +38,6 @@ if "SmpcWidgetProvider" not in s:
 gr = "android/app/build.gradle"
 g = open(gr, encoding="utf-8").read()
 if "work-runtime" not in g:
-    g = g.replace("dependencies {", 'dependencies {\n    implementation "androidx.work:work-runtime:2.9.0"', 1)
+    g = g.replace("dependencies {", 'dependencies {\n    implementation "androidx.work:work-runtime:2.9.0"\n    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0"', 1)
     open(gr, "w", encoding="utf-8").write(g)
 print("widget installed")

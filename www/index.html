@@ -64,12 +64,12 @@ summary{cursor:pointer;font-weight:700;padding:11px 0;color:var(--ocean)}
 [hidden]{display:none!important}
 </style></head><body><main>
 <header class="hero"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f9fc"/><stop offset=".5" stop-color="#7f8d99"/><stop offset="1" stop-color="#eef2f6"/></linearGradient><radialGradient id="g2"><stop offset="0" stop-color="#4fc8de"/><stop offset="1" stop-color="#0a3b5c"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g1)"/><circle cx="32" cy="32" r="25" fill="#0c1115"/><circle cx="32" cy="32" r="21" fill="url(#g2)"/><path d="M32 32L22 25M32 32L44 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12.5" r="2.2" fill="#f2b01e"/><circle cx="32" cy="32" r="2.4" fill="#f2b01e"/><path d="M15 21a21 21 0 0 1 24-9" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-<div><h1>Seamaster Scout</h1><div class="sub">Omega Seamaster Diver 300M · pre &amp; post ceramic · blue, black, green &amp; white wave · 41mm up · Aqua Terra men's 38mm up</div></div></header>
+<div><h1>Seamaster Scout</h1><div class="sub">Omega Seamaster Diver 300M · pre &amp; post ceramic · blue, black, green &amp; white wave · 41mm up · Aqua Terra &amp; Speedmaster men's 38mm up</div></div></header>
 <div id="menu" class="menu" hidden></div>
 <section id="app" hidden>
   <div class="bar"><div><b id="mn"></b><div class="sub" id="when"></div></div>
     <div><button class="btn ghost" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="btn" id="u"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Update</button></div></div>
-  <div class="chips" id="wk"><button data-w="all">All Diver 300M</button><button data-w="pre">Pre-ceramic</button><button data-w="post">Post-ceramic</button><button data-w="aqua">Aqua Terra</button></div>
+  <div class="chips" id="wk"><button data-w="all">All Diver 300M</button><button data-w="pre">Pre-ceramic</button><button data-w="post">Post-ceramic</button><button data-w="aqua">Aqua Terra</button><button data-w="speed">Speedmaster</button></div>
   <details class="fd" id="fd"><summary>Filters</summary><div class="filters">
     <label class="fl">Max price ¥<input id="max" type="number" step="50000" min="0"></label>
     <label class="fl">Min price ¥<input id="min" type="number" step="50000" min="0"></label>
@@ -95,7 +95,8 @@ const refQ=w=>w==="pre"?PREQ:w==="post"?[...SMQ,...W210]:[...PREQ,...SMQ,...W210
 const DIV="オメガ シーマスター ダイバー300M コーアクシャル",PRO="オメガ シーマスター プロフェッショナル 300 コーアクシャル";
 const AQY=["オメガ シーマスター アクアテラ メンズ","オメガ アクアテラ 150M コーアクシャル"];
 const yqD=w=>{const r=refQ(w).map(x=>"オメガ シーマスター "+x);return w==="pre"?["オメガ シーマスター プロフェッショナル 300 ブルー ウェーブ",...r]:w==="post"?[DIV+" マスタークロノメーター",...r]:[DIV,PRO,...r]};
-const yq=w=>w==="aqua"?AQY:w==="every"?[...yqD("all"),...AQY]:yqD(w);
+const SPY=["オメガ スピードマスター プロフェッショナル","オメガ スピードマスター レーシング デイト"];
+const yq=w=>w==="speed"?SPY:w==="aqua"?AQY:w==="every"?[...yqD("all"),...AQY,...SPY]:yqD(w);
 const dedupe=a=>{const q=new Set();return a.filter(j=>!q.has(j.url)&&q.add(j.url))};
 function aquaJobs(){
   const out=[],kq=q=>"https://komehyo.jp/watch-mens/?q="+encodeURIComponent(q)+"&sortKey=02";
@@ -104,7 +105,13 @@ function aquaJobs(){
   for(const p of["","&page=2"])out.push({url:kq("シーマスターアクアテラ")+p,tag:"KOMEHYO",gen:true,opt:p!==""},{url:"https://ec.wb-ookura.com/search?type=product&q="+encodeURIComponent("アクアテラ")+p,tag:"OKURA ONLINE",opt:p!==""});
   return out;
 }
-const shopJobs=w=>w==="aqua"?aquaJobs():w==="every"?[...diverJobs("all"),...aquaJobs()]:diverJobs(w);
+function speedJobs(){
+  const out=[],kq=q=>"https://komehyo.jp/watch-mens/?q="+encodeURIComponent(q)+"&sortKey=02";
+  for(const s of["","_p2","_p3"])out.push({url:"https://watchnian.com/shop/c/com-speed"+s+"/?filtercode13=1&pagesize=100",tag:"WATCHNIAN",fl:true,opt:s!==""});
+  for(const p of["","&page=2"])out.push({url:kq("スピードマスター")+p,tag:"KOMEHYO",gen:true,opt:p!==""},{url:"https://ec.wb-ookura.com/search?type=product&q="+encodeURIComponent("スピードマスター")+p,tag:"OKURA ONLINE",opt:p!==""});
+  return out;
+}
+const shopJobs=w=>w==="speed"?speedJobs():w==="aqua"?aquaJobs():w==="every"?[...diverJobs("all"),...aquaJobs(),...speedJobs()]:diverJobs(w);
 function diverJobs(w){
   const out=[],kq=q=>"https://komehyo.jp/watch-mens/?q="+encodeURIComponent(q)+"&sortKey=02",ok=q=>"https://ec.wb-ookura.com/search?type=product&q="+encodeURIComponent(q);
   for(const s of["","_p2","_p3"])out.push({url:"https://watchnian.com/shop/c/com-seama"+s+"/?filtercode13=1&pagesize=100",tag:"WATCHNIAN",fl:true,opt:s!==""});
@@ -122,7 +129,7 @@ const MODES={
 };
 
 const L={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={mode:null,w:(["all","pre","post","aqua"].includes(L.get("w","all"))?L.get("w","all"):(L.get("w","all")==="smpc"?"post":"all")),items:[],when:0};
+const S={mode:null,w:(["all","pre","post","aqua","speed"].includes(L.get("w","all"))?L.get("w","all"):(L.get("w","all")==="smpc"?"post":"all")),items:[],when:0};
 const JUNK=/空箱|箱のみ|ベルトのみ|ジャンク|部品取り|パーツ|ダミー|説明書のみ|新品(?!同様)|未使用|のみ$|互換|汎用|対応|シーマスター\s*コマ|コマ\s*\d+\s*コマ|文字板/;
 const ICON={area:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',japan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',takayama:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0"/><path d="M10 20v-5h4v5"/></svg>'};
 $("menu").innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="opt" data-k="${k}"><span class="ic">${ICON[k]}</span><span><b>${m.name}</b><span class="d">${m.sub}</span></span></button>`).join("");
@@ -293,21 +300,34 @@ function atSize(n,f){
   if(f)return({"28":28,"30":30,"34":34,"36":36,"38":38,"39":38.5,"41":41,"42":41.5,"43":43,"44":44})[f[2]]||0;
   const m=n.match(/(?:^|[^\d.])(\d{2}(?:\.\d)?)\s*(?:mm|ミリ|㎜)/i);return m?+m[1]:0;
 }
-function aquaSpec(n){
+function aquaSpec(n,i){
   const f=atRef(n);
   if(/クォーツ|クオーツ|quartz/i.test(n))return"quartz";
   if(/レディース|ladies|lady/i.test(n))return"ladies";
   const z=atSize(n,f);
   if(z&&z<38)return"under 38mm";
-  if(!z&&!/メンズ|men'?s|ユニセックス|unisex/i.test(n))return"can't confirm 38mm+ men's/unisex";
+  if(!z&&!(/メンズ|men'?s|ユニセックス|unisex/i.test(n)||(i&&i.tag==="KOMEHYO")))return"can't confirm 38mm+ men's/unisex";
   return"";
 }
 const atEra=(n,f)=>f?(f[0]==="220"?"atmc":"atco"):(/\b25\d\d[.\-\s]?\d\d/.test(n)?"atold":"");
+const isSpeed=n=>/スピードマスター|speedmaster/i.test(n);
+const spRef=n=>{const m=n.match(/\b(3\d{2})[.\-\s]?(\d{2})[.\-\s]?(\d{2})[.\-\s]?(\d{2})[.\-\s]?(\d{2})[.\-\s]?(\d{3})\b/);return m?m.slice(1):null};
+function speedSpec(n,i){
+  const f=spRef(n);
+  if(/クォーツ|クオーツ|quartz/i.test(n))return"quartz";
+  if(/レディース|ladies|lady/i.test(n))return"ladies";
+  const z=f?+f[2]:atSize(n,null);
+  if(z&&z<38)return"under 38mm";
+  if(!z&&!(/メンズ|men'?s|ユニセックス|unisex/i.test(n)||(i&&i.tag==="KOMEHYO")))return"can't confirm 38mm+ men's/unisex";
+  return"";
+}
+const spEra=(n,f)=>f?(f[0]==="310"?"sp1":f[0]==="311"?"sp2":"sp3"):(/\b(?:35\d\d|145)[.\-\s]?\d\d/.test(n)?"sp4":"");
 const WATCHES={
  all:{q:"オメガ シーマスター ダイバー300M コーアクシャル",en:"Omega Seamaster Diver 300M"},
  pre:{q:"オメガ シーマスター プロフェッショナル 300 ブルー ウェーブ",en:"Omega Seamaster Professional 300M blue wave dial"},
  post:{q:"オメガ シーマスター ダイバー300M コーアクシャル マスタークロノメーター",en:"Omega Seamaster Diver 300M Co-Axial"},
- aqua:{q:"オメガ シーマスター アクアテラ メンズ",en:"Omega Seamaster Aqua Terra"}};
+ aqua:{q:"オメガ シーマスター アクアテラ メンズ",en:"Omega Seamaster Aqua Terra"},
+ speed:{q:"オメガ スピードマスター プロフェッショナル",en:"Omega Speedmaster"}};
 const isDiver=n=>/シーマスター|seamaster/i.test(n)&&/300|ダイバー|diver/i.test(n);
 function applyDef(){}
 function sq(){return WATCHES[S.w].q}
@@ -324,7 +344,8 @@ $("wk").onclick=e=>{const b=e.target.closest("button");if(b)setW(b.dataset.w)};
 const opts=()=>({max:+$("max").value||0,min:+$("min").value||0,j:$("junk").checked,nw:$("onlynew").checked,stock:$("stock").value,all:$("showall").checked});
 function why(i,o){
   const n=N(i.t);
-  if(S.w==="aqua"){if(!isAqua(n))return"not an Aqua Terra";const r=aquaSpec(n);if(r)return r}
+  if(S.w==="aqua"){if(!isAqua(n))return"not an Aqua Terra";const r=aquaSpec(n,i);if(r)return r}
+  else if(S.w==="speed"){if(!isSpeed(n))return"not a Speedmaster";const r=speedSpec(n,i);if(r)return r}
   else{if(!isDiver(n))return"not an Omega Diver 300M";const r=spec(n,S.w);if(r)return r}
   if(o.j){if(JUNK.test(n))return"new, unused or parts";if(i.s||!(i.p>0))return"sold out or no price"}
   if(o.stock==="floor"&&!i.fl)return"not on a shop floor";
@@ -341,14 +362,14 @@ async function rasinCheck(){
   const one=async i=>{try{const rx=SC.find(c=>c[0].test(i.h))[1],m=(await get(i.h)).replace(/<[^>]+>/g," ").replace(/\s+/g," ").normalize("NFKC").match(rx);if(m){i.st=m[1];i.area=areaOf(m[1]);i.fl=true}}catch(e){}};
   for(let k=0;k<list.length;k+=8)await Promise.all(list.slice(k,k+8).map(one));
 }
-const ERA={atmc:"Master Chronometer · 2017 on",atco:"Co-Axial · 2008–2017",atold:"Earlier · before 2008",wave:"Wave dial · 2018 on",smpc:"SMPc · 2012–2018",pre:"Pre-ceramic · before 2012","":"Era not stated"};
+const ERA={sp1:"Moonwatch · 2021 on",sp2:"Moonwatch · 2014–2021",sp3:"Racing, Date & others",sp4:"Earlier · before 2014",atmc:"Master Chronometer · 2017 on",atco:"Co-Axial · 2008–2017",atold:"Earlier · before 2008",wave:"Wave dial · 2018 on",smpc:"SMPc · 2012–2018",pre:"Pre-ceramic · before 2012","":"Era not stated"};
 function mk(i,r){
   const c=document.createElement("div");c.className="c"+(r?" dim":"");
   c.innerHTML='<a class="m" target="_blank" rel="noopener"><div class="ph"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""><span class="pr"></span><span class="sc"></span></div><div class="i"><div class="t"></div><div class="o"></div><div class="tag"></div></div></a><div class="x"><a target="_blank" rel="noopener">Full page translation</a></div>'+(i.n?'<span class="nw">NEW</span>':"")+(r?'<span class="wy"></span>':"");
   c.querySelector(".m").href=i.h;{const im=c.querySelector("img");im.onerror=()=>im.removeAttribute("src");if(i.img)im.src=i.img}
   {const e=en(i.t);c.querySelector(".t").textContent=e;if(e!==i.t)c.querySelector(".o").textContent=i.t}
   c.querySelector(".pr").textContent=i.p?"¥"+i.p.toLocaleString():"Ask for price";c.querySelector(".sc").textContent=i.tag;
-  const n=N(i.t),ea=S.w==="aqua"?atEra(n,atRef(n)):eraOf(n,ref(n));
+  const n=N(i.t),ea=S.w==="speed"?spEra(n,spRef(n)):S.w==="aqua"?atEra(n,atRef(n)):eraOf(n,ref(n));
   c.querySelector(".tag").textContent=[ea?ERA[ea].split(" · ")[0]:"",i.st&&i.st!==i.tag?enSt(i.st):"",i.rk?"Grade "+i.rk:""].filter(Boolean).join(" · ");
   if(r)c.querySelector(".wy").textContent=r;
   c.querySelector(".x a").href="https://translate.google.com/translate?sl=ja&tl=en&u="+encodeURIComponent(i.h);
@@ -356,7 +377,7 @@ function mk(i,r){
 }
 function render(note=""){
   const o=opts(),s=$("sort").value,by={},v=[],d=[];
-  S.items.forEach(i=>{const r=why(i,o),b=by[i.tag]=by[i.tag]||{n:0,ok:0,r:{}};b.n++;if(r){b.r[r]=(b.r[r]||0)+1;if(o.all&&r!=="not an Omega Diver 300M"&&r!=="not an Aqua Terra")d.push([i,r])}else{b.ok++;v.push([i,""])}});
+  S.items.forEach(i=>{const r=why(i,o),b=by[i.tag]=by[i.tag]||{n:0,ok:0,r:{}};b.n++;if(r){b.r[r]=(b.r[r]||0)+1;if(o.all&&r!=="not an Omega Diver 300M"&&r!=="not an Aqua Terra"&&r!=="not a Speedmaster")d.push([i,r])}else{b.ok++;v.push([i,""])}});
   if(s!=="new")v.sort((a,b)=>(s==="lo"?1:-1)*((a[0].p||9e9)-(b[0].p||9e9)));
   $("when").textContent=S.when?"Updated "+new Date(S.when).toLocaleString():"Not updated yet";
   if(S.when||note)$("st").textContent=note+v.length+" of "+S.items.length+" listings match"+(d.length?" (+ "+d.length+" greyed out)":"");
@@ -365,7 +386,7 @@ function render(note=""){
   if(best){const a=document.createElement("a");a.href=best[0].h;a.target="_blank";a.rel="noopener";const b=document.createElement("b");b.textContent="¥"+best[0].p.toLocaleString();const sp=document.createElement("span");sp.textContent="Cheapest match · "+best[0].tag;a.append(b,sp);bx.append(a)}
   $("grid").innerHTML="";
   const all=[...v,...d];
-  if(S.w!=="pre"){const ord=S.w==="aqua"?["atmc","atco","atold",""]:["wave","smpc","pre",""],g={};ord.forEach(k=>g[k]=[]);all.forEach(x=>{const n=N(x[0].t),k=S.w==="aqua"?atEra(n,atRef(n)):eraOf(n,ref(n));(g[k]||g[""]).push(x)});
+  if(S.w!=="pre"){const ord=S.w==="speed"?["sp1","sp2","sp3","sp4",""]:S.w==="aqua"?["atmc","atco","atold",""]:["wave","smpc","pre",""],g={};ord.forEach(k=>g[k]=[]);all.forEach(x=>{const n=N(x[0].t),k=S.w==="speed"?spEra(n,spRef(n)):S.w==="aqua"?atEra(n,atRef(n)):eraOf(n,ref(n));(g[k]||g[""]).push(x)});
     for(const k of ord)if(g[k].length){const h=document.createElement("div");h.className="eh";h.textContent=ERA[k]+" ("+g[k].length+")";$("grid").appendChild(h);g[k].forEach(x=>$("grid").appendChild(mk(x[0],x[1])))}}
   else all.forEach(x=>$("grid").appendChild(mk(x[0],x[1])));
 }
@@ -385,9 +406,9 @@ const Mu=(()=>{let ctx,m,timer,on=false,nextT=0,step=0;const SP=60/108/4,hz=n=>4
 $("mu").onclick=()=>Mu.toggle();
 if(L.get("music",false)){const r=e=>{if(e.target.closest("#mu"))return;removeEventListener("pointerdown",r);if(!Mu.on)Mu.toggle()};addEventListener("pointerdown",r)}
 async function widgetRun(){
-  const cs=(((location.search.match(/[?&]cats=([\w,]+)/)||[])[1])||"all").split(",").filter(x=>["all","pre","post","smpc","wave","aqua"].includes(x)),list=cs.length?cs:["all"];
+  const cs=(((location.search.match(/[?&]cats=([\w,]+)/)||[])[1])||"all").split(",").filter(x=>["all","pre","post","smpc","wave","aqua","speed"].includes(x)),list=cs.length?cs:["all"];
   try{
-    S.mode="japan";S.w=list.includes("aqua")?(list.some(x=>x!=="aqua")?"every":"aqua"):"all";$("max").value="";$("min").value="";await update();
+    S.mode="japan";{const nd=list.some(x=>x!=="aqua"&&x!=="speed"),na=list.includes("aqua"),ns=list.includes("speed");S.w=(nd+na+ns>1)?"every":na?"aqua":ns?"speed":"all"}$("max").value="";$("min").value="";await update();
     const o=opts(),rows=[...$("dgl").children];
     const pc={};
     const base={scanned:S.items.length,sites:rows.length,failed:S.failedCore||0,err:$("st").textContent.indexOf("Update failed")===0?$("st").textContent:""},multi={};
